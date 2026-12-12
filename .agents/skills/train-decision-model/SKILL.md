@@ -16,7 +16,7 @@ Follow this disciplined, domain-agnostic procedure whenever onboarding a new dat
 1. Ask the user for a short domain slug (e.g. `atendimento_eventos`, `suporte_saas`) and the raw JSONL path.
 2. Run:
    ```bash
-   .venv/bin/python src/lab_cli.py init --name <slug>
+   make init NAME=<slug>
    ```
 3. Place or copy raw files strictly inside `data/real/YYYY-MM-DD_<slug>/raw/`.
 4. Verify immediately with `git status -s data/real/` that **zero** private data files are tracked.
@@ -32,11 +32,7 @@ Inspect the raw JSONL (aggregating counts only — never paste PII into tracked 
 ## Step 3 — Prepare Splits & Train Baseline + Recommended Model
 Run the end-to-end CLI pipeline (auto-detects GTX 16xx cards to pass `--no-fp16` FP32 for ~5x speedup):
 ```bash
-.venv/bin/python src/lab_cli.py train \
-  --run YYYY-MM-DD_<slug> \
-  --mode multiturn \
-  --model bertimbau-base \
-  --epochs 3 --batch-size 8 --grad-accum 4 --max-length 256
+make lab-train RUN=YYYY-MM-DD_<slug> MODE=multiturn MODEL=bertimbau-base
 ```
 - **Default recommendation:** `bertimbau-base` (`171.9 MB` bundle, best PT-BR Macro-F1 & INT8 parity).
 - **Optional ultra-fast / 8K-context / multilingual alternative:** also train `mmbert-small` with `--quantize-embeddings` (`Gather INT8`, ~135 MB ONNX, ~5–14 ms CPU).
@@ -50,8 +46,6 @@ Before recommending the bundle:
 
 ## Step 5 — Launch Live CPU Chat POC
 ```bash
-.venv/bin/python src/lab_cli.py serve \
-  --bundle artifacts/YYYY-MM-DD_<slug>/bertimbau-base/bundle \
-  --stack py
+make poc BUNDLE=artifacts/YYYY-MM-DD_<slug>/bertimbau-base/bundle
 ```
 Verify `http://localhost:8000` (`/health`, `/v1/route` or `/v1/decide`, and the Chat UI).

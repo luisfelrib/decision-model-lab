@@ -19,9 +19,9 @@ Generated via `make data` (`src/prepare_data.py --generate-sample`) on a public 
 
 `data/real/` is git-ignored so real customer logs and private playbooks are **never** committed.
 
-Create a dated private workspace via the unified CLI:
+Create a dated private workspace via `make`:
 ```bash
-.venv/bin/python src/lab_cli.py init --name my_domain
+make init NAME=my_domain
 ```
 This creates:
 ```text

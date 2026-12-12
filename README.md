@@ -10,43 +10,41 @@
 
 You can use this lab in **two ways**: directly via CLI commands, or by simply talking to an AI coding agent (the repo ships with built-in Agent Skills that orchestrate the entire workflow for you).
 
-### Path A — Via CLI / Terminal (Public Sample Dataset — Digital Events & Ticketing SAC)
+### Path A — Via `make` Commands (Public Sample Dataset — Digital Events & Ticketing SAC)
 
 ```bash
-# 1. Create a Python 3.12+ virtual environment
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+# 1. Create virtual environment & install dependencies
+make setup
 
 # 2. Generate the reproducible PT-BR sample dataset (8 intents + 40 OOD)
 make data
 
-# 3. Run the TF-IDF linear baseline, then fine-tune & export BERTimbau to ONNX INT8
+# 3. Run TF-IDF baseline, then fine-tune & export BERTimbau to ONNX INT8
 make baseline
-.venv/bin/python src/train_encoder.py --model bertimbau-base --data-dir data/sample_ptbr --no-fp16
-.venv/bin/python src/export_onnx.py --run-name bertimbau-base --data-dir data/sample_ptbr
+make train MODEL=bertimbau-base
+make export MODEL=bertimbau-base
 
 # 4. Launch the CPU Chat POC UI (http://localhost:8000)
-MODEL_BUNDLE=artifacts/bertimbau-base/bundle docker compose up --build
+make poc
 ```
 
 For your **own private domain data** (date-versioned locally and 100% git-ignored):
 ```bash
 # Create a private dated workspace (data/real/YYYY-MM-DD_<domain>/)
-.venv/bin/python src/lab_cli.py init --name my_domain
+make init NAME=my_domain
 
 # Train end-to-end (splits + TF-IDF baseline + encoder + calibration + ONNX INT8)
-.venv/bin/python src/lab_cli.py train --run 2026-12-12_my_domain --mode multiturn --model bertimbau-base
+make lab-train RUN=2026-12-12_my_domain MODE=multiturn MODEL=bertimbau-base
 
 # Data Flywheel: merge new labeled fallbacks or playbook synthetics (zero leakage) & compare Before vs. After
-.venv/bin/python src/lab_cli.py update \
-  --base-run 2026-12-12_my_domain \
-  --out-run 2027-01-15_my_domain_v2 \
-  --new-data data/real/2027-01-15_my_domain_v2/raw/labeled_fallbacks.jsonl
+make lab-update BASE=2026-12-12_my_domain OUT=2027-01-15_my_domain_v2 \
+  NEW=data/real/2027-01-15_my_domain_v2/raw/labeled_fallbacks.jsonl
 
 # List local dated datasets/bundles and launch the Docker Chat POC
-.venv/bin/python src/lab_cli.py list
-.venv/bin/python src/lab_cli.py serve --bundle artifacts/2026-12-12_my_domain/bertimbau-base/bundle --stack py
+make lab-list
+make poc BUNDLE=artifacts/2026-12-12_my_domain/bertimbau-base/bundle
 ```
+*(Run `make help` to see all shortcuts — under the hood they invoke `src/lab_cli.py` and the pipeline modules inside `src/`.)*
 
 ### Path B — Just Talk to Your AI Agent (Built-in Agent Skills)
 
@@ -175,10 +173,13 @@ The repository includes a zero-CDN, 100% offline **Chat POC web interface** ([ru
 
 ```bash
 # Python FastAPI + Chat POC at http://localhost:8000
-MODEL_BUNDLE=artifacts/bertimbau-base/bundle docker compose up --build
+make poc BUNDLE=artifacts/bertimbau-base/bundle
 
 # Python (:8000) + Node/TypeScript (:8080) together
-MODEL_BUNDLE=artifacts/bertimbau-base/bundle docker compose --profile node up --build
+make poc-all BUNDLE=artifacts/bertimbau-base/bundle
+
+# Stop containers
+make poc-down
 ```
 
 | Stack | Docker Image | Total Image Size (OS + Runtime + ONNX INT8 + UI) | Live CPU Latency |

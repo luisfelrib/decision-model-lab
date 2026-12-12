@@ -125,7 +125,7 @@ def cmd_init(args: argparse.Namespace) -> None:
         "  - Multi-turn mode : raw/turns.jsonl     ({\"session_id\", \"message\", \"current_context\", \"recent_turns\", \"expected\", ...})\n"
         "  - Optional gold   : raw/gold_cases.jsonl\n\n"
         "Next command:\n"
-        f"  .venv/bin/python src/lab_cli.py train --run {run_tag} --mode multiturn --model bertimbau-base\n"
+        f"  make lab-train RUN={run_tag} MODE=multiturn MODEL=bertimbau-base\n"
     )
     (raw_dir.parent / "README.txt").write_text(guide, encoding="utf-8")
     print(f"[init] Created local git-ignored workspace: {run_tag}")

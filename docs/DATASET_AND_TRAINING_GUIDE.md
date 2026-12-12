@@ -171,43 +171,36 @@ flowchart TD
 
 ---
 
-## 4. Practical CLI Walkthrough
+## 4. Practical `make` Walkthrough
 
-The fastest way is via the unified CLI (`src/lab_cli.py`):
+All pipeline commands are wrapped in clean `make` targets (powered by `src/lab_cli.py`):
 
 ```bash
 # 1. Initialize a private dated workspace
-.venv/bin/python src/lab_cli.py init --name my_domain
+make init NAME=my_domain
 # Copy your raw turns.jsonl (and optional gold_cases.jsonl) into data/real/YYYY-MM-DD_my_domain/raw/
 
 # 2. Train end-to-end (auto-enables --no-fp16 on GTX 16xx GPUs!)
-.venv/bin/python src/lab_cli.py train \
-  --run 2026-12-12_my_domain \
-  --mode multiturn \
-  --model bertimbau-base \
-  --epochs 3 --batch-size 8 --grad-accum 4 --max-length 256
+make lab-train RUN=2026-12-12_my_domain MODE=multiturn MODEL=bertimbau-base
 
 # Optional: also train mmbert-small with Gather INT8 (~135 MB ONNX, 5–14 ms CPU)
-.venv/bin/python src/lab_cli.py train \
-  --run 2026-12-12_my_domain \
-  --mode multiturn \
-  --model mmbert-small \
-  --quantize-embeddings \
-  --skip-prepare --skip-baseline
+make lab-train RUN=2026-12-12_my_domain MODE=multiturn MODEL=mmbert-small \
+  EXTRA="--quantize-embeddings --skip-prepare --skip-baseline"
 
 # 3. Launch the CPU Chat POC in Docker Compose (http://localhost:8000)
-.venv/bin/python src/lab_cli.py serve \
-  --bundle artifacts/2026-12-12_my_domain/bertimbau-base/bundle \
-  --stack py
+make poc BUNDLE=artifacts/2026-12-12_my_domain/bertimbau-base/bundle
 
 # 4. Data Flywheel update (merges labeled fallbacks + optional playbook synthetics with zero leakage)
-.venv/bin/python src/lab_cli.py update \
-  --base-run 2026-12-12_my_domain \
-  --out-run 2027-01-15_my_domain_v2 \
-  --new-data data/real/2027-01-15_my_domain_v2/raw/fallbacks_labeled.jsonl \
-  --synth data/real/2027-01-15_my_domain_v2/raw/playbook_synth.jsonl \
-  --upsample-label minority_class:2 \
-  --model bertimbau-base
+make lab-update \
+  BASE=2026-12-12_my_domain \
+  OUT=2027-01-15_my_domain_v2 \
+  NEW=data/real/2027-01-15_my_domain_v2/raw/fallbacks_labeled.jsonl \
+  SYNTH=data/real/2027-01-15_my_domain_v2/raw/playbook_synth.jsonl \
+  MODEL=bertimbau-base \
+  EXTRA="--upsample-label minority_class:2"
+
+# 5. List all local dated datasets and exported ONNX bundles
+make lab-list
 ```
 
 ---

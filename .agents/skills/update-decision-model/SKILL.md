@@ -15,7 +15,7 @@ Use this procedure to improve an existing model without losing apples-to-apples 
 ## Step 1 — Diagnose Current Errors First
 1. Identify the base run (`--base-run YYYY-MM-DD_<slug>`) via:
    ```bash
-   .venv/bin/python src/lab_cli.py list
+   make lab-list
    ```
 2. Run error analysis on `val.jsonl`, `gold_cases.jsonl`, or collected production fallback logs (`FALLBACK_LOG_PATH`):
    - Group errors by `(true_label -> predicted_label)` confusion pairs.
@@ -31,13 +31,13 @@ Use this procedure to improve an existing model without losing apples-to-apples 
 
 ## Step 3 — Run the Dated Flywheel Update
 ```bash
-.venv/bin/python src/lab_cli.py update \
-  --base-run YYYY-MM-DD_<slug> \
-  --out-run YYYY-MM-DD_<slug>_v2 \
-  --new-data data/real/YYYY-MM-DD_<slug>_v2/raw/fallbacks_labeled.jsonl \
-  --synth data/real/YYYY-MM-DD_<slug>_v2/raw/playbook_synth.jsonl \
-  --upsample-label <minority_class>:2 \
-  --model bertimbau-base
+make lab-update \
+  BASE=YYYY-MM-DD_<slug> \
+  OUT=YYYY-MM-DD_<slug>_v2 \
+  NEW=data/real/YYYY-MM-DD_<slug>_v2/raw/fallbacks_labeled.jsonl \
+  SYNTH=data/real/YYYY-MM-DD_<slug>_v2/raw/playbook_synth.jsonl \
+  MODEL=bertimbau-base \
+  EXTRA="--upsample-label <minority_class>:2"
 ```
 This preserves the exact same `val`, `test`, `jev_test`, and `gold_cases` splits from `--base-run`, retrains cleanly, exports ONNX INT8, and prints the **Before vs After** comparison (`Macro-F1`, `Accuracy`, `ECE`).
 
@@ -49,7 +49,5 @@ Promote the new bundle to Docker Compose ONLY if:
 
 Hot-swap into the Chat POC to smoke-test live:
 ```bash
-.venv/bin/python src/lab_cli.py serve \
-  --bundle artifacts/YYYY-MM-DD_<slug>_v2/bertimbau-base/bundle \
-  --stack py
+make poc BUNDLE=artifacts/YYYY-MM-DD_<slug>_v2/bertimbau-base/bundle
 ```
