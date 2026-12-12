@@ -1,0 +1,13 @@
+.git
+.venv
+__pycache__
+*.pyc
+data
+results
+runtime/node/node_modules
+runtime/node/dist
+artifacts/**/checkpoint
+artifacts/**/model_fp32.onnx
+artifacts/**/model_int8_gather.onnx
+artifacts/**/*.npy
+artifacts/**/*.pkl

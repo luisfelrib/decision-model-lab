@@ -1,0 +1,38 @@
+# Suba o Chat POC em CPU com qualquer bundle exportado localmente:
+#   MODEL_BUNDLE=artifacts/bertimbau-base/bundle docker compose up --build
+#
+# Para usar um modelo privado versionado por data (git-ignored):
+#   MODEL_BUNDLE=artifacts/2026-12-12_meu_dominio/bertimbau-base/bundle docker compose up --build
+
+services:
+  router-py:
+    build:
+      context: .
+      dockerfile: runtime/python/Dockerfile
+      args:
+        MODEL_BUNDLE: ${MODEL_BUNDLE:-artifacts/bertimbau-base/bundle}
+    image: decision-router-py:latest
+    ports:
+      - "8000:8000"
+    environment:
+      MODEL_BUNDLE_DIR: /app/bundle
+      ORT_INTRA_THREADS: ${ORT_INTRA_THREADS:-4}
+      FALLBACK_LOG_PATH: /tmp/fallbacks.jsonl
+    restart: unless-stopped
+
+  router-node:
+    profiles: ["node"]
+    build:
+      context: .
+      dockerfile: runtime/node/Dockerfile
+      args:
+        MODEL_BUNDLE: ${MODEL_BUNDLE:-artifacts/bertimbau-base/bundle}
+    image: decision-router-node:latest
+    ports:
+      - "8080:8080"
+    environment:
+      MODEL_BUNDLE_DIR: /app/bundle
+      ORT_INTRA_THREADS: ${ORT_INTRA_THREADS:-4}
+      FALLBACK_LOG_PATH: /tmp/fallbacks.jsonl
+      PORT: "8080"
+    restart: unless-stopped
