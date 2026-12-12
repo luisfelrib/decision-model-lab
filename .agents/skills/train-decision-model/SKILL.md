@@ -16,7 +16,7 @@ Follow this disciplined, domain-agnostic procedure whenever onboarding a new dat
 1. Ask the user for a short domain slug (e.g. `atendimento_eventos`, `suporte_saas`) and the raw JSONL path.
 2. Run:
    ```bash
-   .venv/bin/python scripts/lab_cli.py init --name <slug>
+   .venv/bin/python src/lab_cli.py init --name <slug>
    ```
 3. Place or copy raw files strictly inside `data/real/YYYY-MM-DD_<slug>/raw/`.
 4. Verify immediately with `git status -s data/real/` that **zero** private data files are tracked.
@@ -32,7 +32,7 @@ Inspect the raw JSONL (aggregating counts only — never paste PII into tracked 
 ## Step 3 — Prepare Splits & Train Baseline + Recommended Model
 Run the end-to-end CLI pipeline (auto-detects GTX 16xx cards to pass `--no-fp16` FP32 for ~5x speedup):
 ```bash
-.venv/bin/python scripts/lab_cli.py train \
+.venv/bin/python src/lab_cli.py train \
   --run YYYY-MM-DD_<slug> \
   --mode multiturn \
   --model bertimbau-base \
@@ -50,7 +50,7 @@ Before recommending the bundle:
 
 ## Step 5 — Launch Live CPU Chat POC
 ```bash
-.venv/bin/python scripts/lab_cli.py serve \
+.venv/bin/python src/lab_cli.py serve \
   --bundle artifacts/YYYY-MM-DD_<slug>/bertimbau-base/bundle \
   --stack py
 ```

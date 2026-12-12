@@ -15,7 +15,7 @@ Use this procedure to improve an existing model without losing apples-to-apples 
 ## Step 1 — Diagnose Current Errors First
 1. Identify the base run (`--base-run YYYY-MM-DD_<slug>`) via:
    ```bash
-   .venv/bin/python scripts/lab_cli.py list
+   .venv/bin/python src/lab_cli.py list
    ```
 2. Run error analysis on `val.jsonl`, `gold_cases.jsonl`, or collected production fallback logs (`FALLBACK_LOG_PATH`):
    - Group errors by `(true_label -> predicted_label)` confusion pairs.
@@ -31,7 +31,7 @@ Use this procedure to improve an existing model without losing apples-to-apples 
 
 ## Step 3 — Run the Dated Flywheel Update
 ```bash
-.venv/bin/python scripts/lab_cli.py update \
+.venv/bin/python src/lab_cli.py update \
   --base-run YYYY-MM-DD_<slug> \
   --out-run YYYY-MM-DD_<slug>_v2 \
   --new-data data/real/YYYY-MM-DD_<slug>_v2/raw/fallbacks_labeled.jsonl \
@@ -49,7 +49,7 @@ Promote the new bundle to Docker Compose ONLY if:
 
 Hot-swap into the Chat POC to smoke-test live:
 ```bash
-.venv/bin/python scripts/lab_cli.py serve \
+.venv/bin/python src/lab_cli.py serve \
   --bundle artifacts/YYYY-MM-DD_<slug>_v2/bertimbau-base/bundle \
   --stack py
 ```

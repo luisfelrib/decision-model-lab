@@ -1,6 +1,6 @@
 """Deterministic multi-turn router input formatter + idempotent PII masking.
 
-Matches scripts/prepare_jev_dataset.py byte-for-byte so production inference
+Matches src/prepare_jev_dataset.py byte-for-byte so production inference
 receives the exact same representation seen during fine-tuning.
 """
 

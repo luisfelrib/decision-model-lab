@@ -7,11 +7,11 @@ Manages date-versioned private local workspaces (all git-ignored):
   results/YYYY-MM-DD_<name>/
 
 Examples:
-  .venv/bin/python scripts/lab_cli.py init --name atendimento_saas
-  .venv/bin/python scripts/lab_cli.py train --run 2026-12-12_atendimento_saas --mode multiturn --model bertimbau-base
-  .venv/bin/python scripts/lab_cli.py update --base-run 2026-12-12_atendimento_saas --out-run 2027-01-10_atendimento_saas_v2 --new-data fallbacks_rotulados.jsonl
-  .venv/bin/python scripts/lab_cli.py list
-  .venv/bin/python scripts/lab_cli.py serve --bundle artifacts/2026-12-12_atendimento_saas/bertimbau-base/bundle
+  .venv/bin/python src/lab_cli.py init --name atendimento_saas
+  .venv/bin/python src/lab_cli.py train --run 2026-12-12_atendimento_saas --mode multiturn --model bertimbau-base
+  .venv/bin/python src/lab_cli.py update --base-run 2026-12-12_atendimento_saas --out-run 2027-01-10_atendimento_saas_v2 --new-data fallbacks_rotulados.jsonl
+  .venv/bin/python src/lab_cli.py list
+  .venv/bin/python src/lab_cli.py serve --bundle artifacts/2026-12-12_atendimento_saas/bertimbau-base/bundle
 """
 
 from __future__ import annotations
@@ -125,7 +125,7 @@ def cmd_init(args: argparse.Namespace) -> None:
         "  - Multi-turn mode : raw/turns.jsonl     ({\"session_id\", \"message\", \"current_context\", \"recent_turns\", \"expected\", ...})\n"
         "  - Optional gold   : raw/gold_cases.jsonl\n\n"
         "Next command:\n"
-        f"  .venv/bin/python scripts/lab_cli.py train --run {run_tag} --mode multiturn --model bertimbau-base\n"
+        f"  .venv/bin/python src/lab_cli.py train --run {run_tag} --mode multiturn --model bertimbau-base\n"
     )
     (raw_dir.parent / "README.txt").write_text(guide, encoding="utf-8")
     print(f"[init] Created local git-ignored workspace: {run_tag}")
@@ -155,7 +155,7 @@ def _train_and_export(
         _run(
             [
                 PYTHON_BIN,
-                "scripts/train_baseline.py",
+                "src/train_baseline.py",
                 "--data-dir",
                 str(split_dir),
                 "--out-dir",
@@ -169,7 +169,7 @@ def _train_and_export(
 
     train_cmd = [
         PYTHON_BIN,
-        "scripts/train_encoder.py",
+        "src/train_encoder.py",
         "--model",
         model,
         "--data-dir",
@@ -195,7 +195,7 @@ def _train_and_export(
 
     export_cmd = [
         PYTHON_BIN,
-        "scripts/export_onnx.py",
+        "src/export_onnx.py",
         "--run-name",
         model,
         "--data-dir",
@@ -216,7 +216,7 @@ def _train_and_export(
         _run(
             [
                 PYTHON_BIN,
-                "scripts/eval_jev_suite.py",
+                "src/eval_jev_suite.py",
                 "--data-dir",
                 str(split_dir),
                 "--artifacts-dir",
@@ -245,7 +245,7 @@ def cmd_train(args: argparse.Namespace) -> None:
         if args.mode == "multiturn":
             prep_cmd = [
                 PYTHON_BIN,
-                "scripts/prepare_jev_dataset.py",
+                "src/prepare_jev_dataset.py",
                 "--input-dir",
                 str(raw_dir),
                 "--out-dir",
@@ -264,7 +264,7 @@ def cmd_train(args: argparse.Namespace) -> None:
             input_file = args.input or (raw_dir / "messages.jsonl")
             prep_cmd = [
                 PYTHON_BIN,
-                "scripts/prepare_data.py",
+                "src/prepare_data.py",
                 "--input",
                 str(input_file),
                 "--out-dir",

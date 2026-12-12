@@ -18,28 +18,28 @@ help:
 	@echo "  make runtime-ts MODEL=...      Build & start Node/TS onnxruntime-node server (:8080)"
 
 data:
-	$(PY) scripts/prepare_data.py --generate-sample --out-dir $(DATA_DIR)
+	$(PY) src/prepare_data.py --generate-sample --out-dir $(DATA_DIR)
 
 baseline:
-	$(PY) scripts/train_baseline.py --data-dir $(DATA_DIR) --target-precision $(TARGET_PREC)
+	$(PY) src/train_baseline.py --data-dir $(DATA_DIR) --target-precision $(TARGET_PREC)
 
 train:
-	$(PY) scripts/train_encoder.py --model $(MODEL) --data-dir $(DATA_DIR) --target-precision $(TARGET_PREC)
+	$(PY) src/train_encoder.py --model $(MODEL) --data-dir $(DATA_DIR) --target-precision $(TARGET_PREC)
 
 export:
-	$(PY) scripts/export_onnx.py --run-name $(MODEL) --data-dir $(DATA_DIR)
+	$(PY) src/export_onnx.py --run-name $(MODEL) --data-dir $(DATA_DIR)
 
 bench-all: data baseline
-	$(PY) scripts/train_encoder.py --model bertimbau-base --data-dir $(DATA_DIR) --target-precision $(TARGET_PREC)
-	$(PY) scripts/export_onnx.py --run-name bertimbau-base --data-dir $(DATA_DIR)
-	$(PY) scripts/train_encoder.py --model mmbert-small --data-dir $(DATA_DIR) --target-precision $(TARGET_PREC)
-	$(PY) scripts/export_onnx.py --run-name mmbert-small --data-dir $(DATA_DIR)
-	$(PY) scripts/train_encoder.py --model eurobert-210m --data-dir $(DATA_DIR) --target-precision $(TARGET_PREC)
-	$(PY) scripts/export_onnx.py --run-name eurobert-210m --data-dir $(DATA_DIR)
-	$(PY) scripts/compare_runs.py
+	$(PY) src/train_encoder.py --model bertimbau-base --data-dir $(DATA_DIR) --target-precision $(TARGET_PREC)
+	$(PY) src/export_onnx.py --run-name bertimbau-base --data-dir $(DATA_DIR)
+	$(PY) src/train_encoder.py --model mmbert-small --data-dir $(DATA_DIR) --target-precision $(TARGET_PREC)
+	$(PY) src/export_onnx.py --run-name mmbert-small --data-dir $(DATA_DIR)
+	$(PY) src/train_encoder.py --model eurobert-210m --data-dir $(DATA_DIR) --target-precision $(TARGET_PREC)
+	$(PY) src/export_onnx.py --run-name eurobert-210m --data-dir $(DATA_DIR)
+	$(PY) src/compare_runs.py
 
 compare:
-	$(PY) scripts/compare_runs.py
+	$(PY) src/compare_runs.py
 
 runtime-py:
 	MODEL_BUNDLE_DIR=artifacts/$(MODEL)/bundle $(PY) -m uvicorn --app-dir runtime/python server:app --host 0.0.0.0 --port 8000

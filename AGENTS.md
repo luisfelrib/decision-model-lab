@@ -28,17 +28,17 @@
 
 ## Key Files
 - `configs/models.json` — Model registry (`bertimbau-base`, `mmbert-small`, `eurobert-210m`, plus Phase 2 `qwen3.5-0.8b-decision`).
-- `scripts/prepare_data.py` — Generates template-disjoint PT-BR digital events & ticketing SAC sample dataset (`--generate-sample`) OR cleans/deduplicates/splits real single-turn JSONL exports (`--input ... --time-col ... --ood-label ...`).
-- `scripts/lab_cli.py` — Unified CLI (`init`, `train`, `update`, `list`, `serve`) for date-versioned private local runs, auto GTX 16xx FP32 detection, zero-leakage flywheel updates, and Docker Chat POC launch.
+- `src/prepare_data.py` — Generates template-disjoint PT-BR digital events & ticketing SAC sample dataset (`--generate-sample`) OR cleans/deduplicates/splits real single-turn JSONL exports (`--input ... --time-col ... --ood-label ...`).
+- `src/lab_cli.py` — Unified CLI (`init`, `train`, `update`, `list`, `serve`) for date-versioned private local runs, auto GTX 16xx FP32 detection, zero-leakage flywheel updates, and Docker Chat POC launch.
 - `.agents/skills/train-decision-model/SKILL.md` & `.agents/skills/update-decision-model/SKILL.md` — Repo-local Agent Skills guiding new-domain training and Data Flywheel updates.
 - `docs/DATASET_AND_TRAINING_GUIDE.md` — Domain-agnostic JSONL schemas, Mermaid training pipeline, and dated local workspace guide.
-- `scripts/train_baseline.py` — `TF-IDF (word+char) + LogisticRegression` baseline (<1 MB, <1 ms).
-- `scripts/train_encoder.py` — Fine-tunes any HF encoder on 6 GB GPU, saves best-val-F1 checkpoint + raw `val`/`test`/`ood` logits.
-- `scripts/calibrate_and_eval.py` — Fits Temperature Scaling on `val`, computes ECE, bootstrap 95% CI, Precision@Coverage, OOD rejection, confusion matrix, and writes `decision_meta.json`.
-- `scripts/prepare_jev_dataset.py` — Prepares multi-turn context-router datasets (`current_context`, `message`, `recent_turns` with idempotent PII masking) with temporal cutoff alignment, train-only template-burst capping, and zero session leakage.
-- `scripts/eval_jev_suite.py` — Evaluates exported ONNX INT8 bundles (`batch=1` production mode) head-to-head against remote API replays and hand-crafted gold suites.
-- `scripts/export_onnx.py` — Exports FP32 ONNX (`opset 17`, `dynamo=False`) → Dynamic INT8 (`MatMul`/`Gemm`, plus `--quantize-embeddings` for `Gather` INT8 shrinking large-vocab encoders ~3x), verifies FP32 vs INT8 parity, benchmarks CPU p50/p95, packages `artifacts/<model>/bundle/`.
-- `scripts/compare_runs.py` — Prints Markdown comparison table across `results/*.json`.
+- `src/train_baseline.py` — `TF-IDF (word+char) + LogisticRegression` baseline (<1 MB, <1 ms).
+- `src/train_encoder.py` — Fine-tunes any HF encoder on 6 GB GPU, saves best-val-F1 checkpoint + raw `val`/`test`/`ood` logits.
+- `src/calibrate_and_eval.py` — Fits Temperature Scaling on `val`, computes ECE, bootstrap 95% CI, Precision@Coverage, OOD rejection, confusion matrix, and writes `decision_meta.json`.
+- `src/prepare_jev_dataset.py` — Prepares multi-turn context-router datasets (`current_context`, `message`, `recent_turns` with idempotent PII masking) with temporal cutoff alignment, train-only template-burst capping, and zero session leakage.
+- `src/eval_jev_suite.py` — Evaluates exported ONNX INT8 bundles (`batch=1` production mode) head-to-head against remote API replays and hand-crafted gold suites.
+- `src/export_onnx.py` — Exports FP32 ONNX (`opset 17`, `dynamo=False`) → Dynamic INT8 (`MatMul`/`Gemm`, plus `--quantize-embeddings` for `Gather` INT8 shrinking large-vocab encoders ~3x), verifies FP32 vs INT8 parity, benchmarks CPU p50/p95, packages `artifacts/<model>/bundle/`.
+- `src/compare_runs.py` — Prints Markdown comparison table across `results/*.json`.
 - `runtime/python/` — Zero-PyTorch `onnxruntime` + `tokenizers` + FastAPI (`/v1/decide`, `/v1/route`, `/health`, `GET /` Chat POC UI) + slim `Dockerfile` (`454 MB` total with `bertimbau-base-v2`).
 - `runtime/node/` — Zero-PyTorch TypeScript `onnxruntime-node` + `@huggingface/transformers` (`AutoTokenizer` offline) + native HTTP server (`/v1/decide`, `/v1/route`, `/health`, `GET /` Chat POC UI) + `smoke.ts` + slim `Dockerfile` (`484 MB` total with `bertimbau-base-v2`).
 - `docker-compose.yml` — Spins up CPU Chat POC (`router-py` on `:8000`, optional `--profile node` for `router-node` on `:8080`).
@@ -60,11 +60,11 @@ All 4 models trained on GTX 1660 SUPER 6 GB and verified on CPU INT8:
   - `decision-router-node:latest`: **484 MB** total (pruning unused CUDA/non-linux binaries & browser WASM from 1.3 GB), **7–15 ms CPU**, 4-decimal confidence parity with Python.
 
 ## Next Priorities (Handoff Roadmap)
-1. **Phase 2 — `Qwen3.5-0.8B` Decision Model (Unsloth `FastDecisionModel`):** Add `scripts/train_decision_llm.py` for richer multi-field decisions or local Tier-2 fallback, benchmarked on the exact same splits & latency/size budget.
+1. **Phase 2 — `Qwen3.5-0.8B` Decision Model (Unsloth `FastDecisionModel`):** Add `src/train_decision_llm.py` for richer multi-field decisions or local Tier-2 fallback, benchmarked on the exact same splits & latency/size budget.
 2. **Optional production hardening:** Add Prometheus `/metrics` endpoint, shadow-mode logging, and CI check enforcing Docker image size `<= 500 MB`.
 
 ## Required Checks Before Commit / Push
-1. `.venv/bin/python -m py_compile scripts/*.py runtime/python/*.py`
+1. `.venv/bin/python -m py_compile src/*.py runtime/python/*.py`
 2. `cd runtime/node && npm run build` (must pass `tsc` with zero errors)
 3. `make smoke-ts MODEL=bertimbau-base` (when an exported bundle exists in `artifacts/`)
 4. Verify `git status` contains zero files from `data/real/`, `artifacts/`, `results/`, `.venv/`, or `node_modules/`, and zero personal paths (`/home/...`).
