@@ -27,7 +27,7 @@
 - **Privacy & deterministic Git gates (NEVER BYPASS):**
   - Never commit `data/real/`, `artifacts/`, `results/`, real customer logs, API keys, `.private-denylist`, or personal paths (`/home/...`, `/Users/...`).
   - **NEVER** run `git add -f` on `data/real/`, `artifacts/`, or `results/`, **NEVER** weaken `.gitignore`, and **NEVER** bypass `.githooks/pre-commit` or `.githooks/pre-push` with `--no-verify`.
-  - Repo ships with deterministic Git hooks (`.githooks/pre-commit`, `.githooks/commit-msg`, `.githooks/pre-push` powered by `src/git_guard.py`), a server-side GitHub Action (`.github/workflows/privacy-guard.yml`), and Claude Code guardrails (`.claude/settings.json`) enforcing forbidden path prefixes, binary weight extensions, max file size, commit messages/author metadata, personal paths/secrets/PII, and optional local git-ignored `.private-denylist` rules (`literal:` obfuscation-aware + regex). Always run `make install-hooks` on fresh clones.
+  - Repo ships with deterministic Git hooks (`.githooks/pre-commit`, `.githooks/commit-msg`, `.githooks/pre-push` powered by `src/git_guard.py`) and Claude Code guardrails (`.claude/settings.json`) enforcing forbidden path prefixes, binary weight extensions, max file size, commit messages/author metadata, personal paths/secrets/PII, and optional local git-ignored `.private-denylist` rules (`literal:` obfuscation-aware + regex). Always run `make install-hooks` on fresh clones.
 
 ## Key Files
 - `configs/models.json` — Model registry (`bertimbau-base`, `mmbert-small`, `eurobert-210m`, plus Phase 2 `qwen3.5-0.8b-decision`).

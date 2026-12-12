@@ -16,9 +16,7 @@
       "Edit(.private-denylist)",
       "Write(.private-denylist)",
       "Edit(.claude/settings.json)",
-      "Write(.claude/settings.json)",
-      "Edit(.github/workflows/privacy-guard.yml)",
-      "Write(.github/workflows/privacy-guard.yml)"
+      "Write(.claude/settings.json)"
     ]
   }
 }
