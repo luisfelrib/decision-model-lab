@@ -1,0 +1,26 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Node
+runtime/node/node_modules/
+runtime/node/dist/
+
+# Trained weights, exported ONNX bundles & local datasets
+artifacts/
+results/
+data/real/
+*.onnx
+*.onnx.data
+*.safetensors
+*.bin
+*.pt
+*.gguf
+
+# OS / Editor
+.DS_Store
+*.swp
+.env

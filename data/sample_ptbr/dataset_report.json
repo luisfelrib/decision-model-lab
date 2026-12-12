@@ -1,0 +1,58 @@
+{
+  "mode": "sample_ptbr_events_sac",
+  "seed": 42,
+  "labels": [
+    "acesso_qr_ingresso",
+    "cancelamento_reembolso",
+    "duvida_evento_regras",
+    "falar_com_humano",
+    "pagamento_pix_fatura",
+    "reagendamento_sessao",
+    "saudacao_encerramento",
+    "transferencia_titularidade"
+  ],
+  "num_labels": 8,
+  "counts": {
+    "train": 1137,
+    "val": 189,
+    "test": 189
+  },
+  "ood_count": 40,
+  "per_label_counts": {
+    "train": {
+      "duvida_evento_regras": 144,
+      "transferencia_titularidade": 144,
+      "pagamento_pix_fatura": 144,
+      "falar_com_humano": 144,
+      "reagendamento_sessao": 144,
+      "saudacao_encerramento": 129,
+      "cancelamento_reembolso": 144,
+      "acesso_qr_ingresso": 144
+    },
+    "val": {
+      "transferencia_titularidade": 24,
+      "cancelamento_reembolso": 24,
+      "pagamento_pix_fatura": 24,
+      "acesso_qr_ingresso": 24,
+      "falar_com_humano": 24,
+      "duvida_evento_regras": 24,
+      "saudacao_encerramento": 21,
+      "reagendamento_sessao": 24
+    },
+    "test": {
+      "reagendamento_sessao": 24,
+      "cancelamento_reembolso": 24,
+      "saudacao_encerramento": 21,
+      "transferencia_titularidade": 24,
+      "falar_com_humano": 24,
+      "duvida_evento_regras": 24,
+      "acesso_qr_ingresso": 24,
+      "pagamento_pix_fatura": 24
+    }
+  },
+  "leakage_check": {
+    "train_val_overlap": 0,
+    "train_test_overlap": 0,
+    "val_test_overlap": 0
+  }
+}

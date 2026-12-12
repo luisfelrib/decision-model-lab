@@ -1,0 +1,189 @@
+{"text": "ola comprei 2 entradas no mesmo nome e preciso distribuir pros participantes!", "label": "transferencia_titularidade"}
+{"text": "boa tarde, gostaria de cancelar minha assinatura antes da proxima cobranca??", "label": "cancelamento_reembolso"}
+{"text": "opa tentei passar dois cartoes diferentes e o pagamento recusa os dois", "label": "pagamento_pix_fatura"}
+{"text": "boa tarde, o banco descontou o pix mas a reserva 109283 ainda aparece nao paga pfv", "label": "pagamento_pix_fatura"}
+{"text": "oi perdi acesso ao email antigo e preciso acessar meu ingresso de quarta", "label": "acesso_qr_ingresso"}
+{"text": "opa o aplicativo trava e fecha quando abro o qr code do o workshop", "label": "acesso_qr_ingresso"}
+{"text": "ola enviei a transferencia pro email errado do meu colega, consegue corrigir?", "label": "transferencia_titularidade"}
+{"text": "ola preciso falar direto com uma pessoa do suporte", "label": "falar_com_humano"}
+{"text": "por favor, nao quero transferir pra outra pessoa, quero cancelar e receber o estorno urgente", "label": "cancelamento_reembolso"}
+{"text": "Ola precisa levar ingresso impresso ou so o qr code no celular basta?", "label": "duvida_evento_regras"}
+{"text": "tem como mandar outro qr code pix? o anterior expirou", "label": "pagamento_pix_fatura"}
+{"text": "opa nao quero estorno, so quero passar o ingresso #5512 pro nome do meu irmao obrigado", "label": "transferencia_titularidade"}
+{"text": "pessoal, quero encerrar meu plano recorrente imediatamente!", "label": "cancelamento_reembolso"}
+{"text": "ola boa noite??", "label": "saudacao_encerramento"}
+{"text": "bom dia, quero encerrar meu plano recorrente imediatamente", "label": "cancelamento_reembolso"}
+{"text": "esse robo nao resolve, passa pra um humano", "label": "falar_com_humano"}
+{"text": "boa tarde, tem como mudar minha sessao de sexta pra outro dia da semana?", "label": "reagendamento_sessao"}
+{"text": "pode confirmar a data e a hora que ficou reservada na entrada RES-319?", "label": "reagendamento_sessao"}
+{"text": "Pessoal, nao to pedindo cancelamento, so quero entender pq veio esse valor na fatura me ajuda", "label": "pagamento_pix_fatura"}
+{"text": "opa menor de idade pode entrar com autorizacao assinada pelos pais?", "label": "duvida_evento_regras"}
+{"text": "bom dia, n vou pedir estorno, so quero trocar a sessao das 16h pras 20h obrigado", "label": "reagendamento_sessao"}
+{"text": "quero conversar com a ouvidoria ou um supervisor humano", "label": "falar_com_humano"}
+{"text": "preciso reemitir a guia pq o boleto da inscricao passou do vencimento", "label": "pagamento_pix_fatura"}
+{"text": "boa tarde, tem como mandar outro qr code pix? o anterior expirou??", "label": "pagamento_pix_fatura"}
+{"text": "quero conversar com a ouvidoria ou um supervisor humano??", "label": "falar_com_humano"}
+{"text": "tento entrar na plataforma pra pegar o ingresso #9034 e diz credenciais invalidas pfv", "label": "acesso_qr_ingresso"}
+{"text": "opa muito obrigado, ja consegui resolver tudo por aqui!", "label": "saudacao_encerramento"}
+{"text": "nao quero transferir pra outra pessoa, quero cancelar e receber o estorno", "label": "cancelamento_reembolso"}
+{"text": "qual a diferenca entre o passe basico e o passe vip do a peca?", "label": "duvida_evento_regras"}
+{"text": "ola boa noite obrigado", "label": "saudacao_encerramento"}
+{"text": "Tem como mandar outro qr code pix? o anterior expirou pfv", "label": "pagamento_pix_fatura"}
+{"text": "veio uma cobranca dobrada no meu cartao da inscricao de quarta!", "label": "pagamento_pix_fatura"}
+{"text": "oi nao poderei comparecer ao o festival, quero cancelar e pedir reembolso urgente", "label": "cancelamento_reembolso"}
+{"text": "pessoal, nao quero mais falar com assistente virtual, chama alguem ai", "label": "falar_com_humano"}
+{"text": "opa o evento oferece certificado de horas complementares?", "label": "duvida_evento_regras"}
+{"text": "quais horarios ainda tem vaga disponivel pro a peca em Curitiba?", "label": "reagendamento_sessao"}
+{"text": "por favor, enviei a transferencia pro email errado do meu colega, consegue corrigir?", "label": "transferencia_titularidade"}
+{"text": "Comprei 4 entradas no mesmo nome e preciso distribuir pros participantes obrigado", "label": "transferencia_titularidade"}
+{"text": "qual a diferenca entre o passe basico e o passe vip do o congresso?", "label": "duvida_evento_regras"}
+{"text": "tentei passar dois cartoes diferentes e o pagamento recusa os dois", "label": "pagamento_pix_fatura"}
+{"text": "ola qual a diferenca entre o passe basico e o passe vip do o show?", "label": "duvida_evento_regras"}
+{"text": "opa quais comprovantes sao aceitos na entrada pra meia-entrada estudantil?", "label": "duvida_evento_regras"}
+{"text": "bom dia, perfeito, era so isso mesmo, tchau!", "label": "saudacao_encerramento"}
+{"text": "por favor me transfere pra um atendente real urgente", "label": "falar_com_humano"}
+{"text": "perdi acesso ao email antigo e preciso acessar meu ingresso de quinta", "label": "acesso_qr_ingresso"}
+{"text": "como altero o nome e cpf do titular antes do o show?", "label": "transferencia_titularidade"}
+{"text": "por favor, nao to pedindo cancelamento, so quero entender pq veio esse valor na fatura urgente", "label": "pagamento_pix_fatura"}
+{"text": "opa gostaria de remanejar minha inscricao pra turma da proxima semana", "label": "reagendamento_sessao"}
+{"text": "como altero o nome e cpf do titular antes do o congresso?", "label": "transferencia_titularidade"}
+{"text": "boa tarde, perfeito, era so isso mesmo, tchau!", "label": "saudacao_encerramento"}
+{"text": "bom dia, surgiu um compromisso no trabalho e preciso reagendar meu horario pfv", "label": "reagendamento_sessao"}
+{"text": "nao quero estorno, so quero passar o ingresso RES-319 pro nome do meu irmao", "label": "transferencia_titularidade"}
+{"text": "Por favor, gostaria de remanejar minha inscricao pra turma da proxima semana", "label": "reagendamento_sessao"}
+{"text": "que horas comeca o credenciamento e a abertura dos portoes em Campinas?", "label": "duvida_evento_regras"}
+{"text": "por favor, por favor me transfere pra um atendente real", "label": "falar_com_humano"}
+{"text": "por favor, show, brigadao e otimo dia", "label": "saudacao_encerramento"}
+{"text": "por favor, menor de idade pode entrar com autorizacao assinada pelos pais?", "label": "duvida_evento_regras"}
+{"text": "bom dia, preciso reemitir a guia pq o boleto da inscricao passou do vencimento", "label": "pagamento_pix_fatura"}
+{"text": "gostaria de remanejar minha inscricao pra turma da proxima semana", "label": "reagendamento_sessao"}
+{"text": "Bom dia, gostaria de remanejar minha inscricao pra turma da proxima semana!", "label": "reagendamento_sessao"}
+{"text": "bom dia, pode confirmar a data e a hora que ficou reservada na entrada RES-319?", "label": "reagendamento_sessao"}
+{"text": "opa tem algum agente disponivel pra assumir esse chat?", "label": "falar_com_humano"}
+{"text": "bom dia, valeu pela ajuda, pode fechar o chamado!", "label": "saudacao_encerramento"}
+{"text": "opa quais horarios ainda tem vaga disponivel pro a exposicao em Campinas?", "label": "reagendamento_sessao"}
+{"text": "comprei 3 entradas no mesmo nome e preciso distribuir pros participantes", "label": "transferencia_titularidade"}
+{"text": "bom dia, quais comprovantes sao aceitos na entrada pra meia-entrada estudantil?", "label": "duvida_evento_regras"}
+{"text": "Posso ceder minha entrada de segunda pra outra pessoa usar na portaria?", "label": "transferencia_titularidade"}
+{"text": "comprei 10 entradas no mesmo nome e preciso distribuir pros participantes", "label": "transferencia_titularidade"}
+{"text": "por favor, tento entrar na plataforma pra pegar o ingresso 109283 e diz credenciais invalidas me ajuda", "label": "acesso_qr_ingresso"}
+{"text": "pessoal, que horas comeca o credenciamento e a abertura dos portoes em Porto Alegre?", "label": "duvida_evento_regras"}
+{"text": "ola nao to pedindo estorno, so nao acho o qr code do ingresso no app", "label": "acesso_qr_ingresso"}
+{"text": "nao poderei comparecer ao a peca, quero cancelar e pedir reembolso??", "label": "cancelamento_reembolso"}
+{"text": "ola surgiu um compromisso no trabalho e preciso reagendar meu horario!", "label": "reagendamento_sessao"}
+{"text": "Oi preciso falar direto com uma pessoa do suporte", "label": "falar_com_humano"}
+{"text": "ola boa noite!", "label": "saudacao_encerramento"}
+{"text": "boa tarde, por favor me transfere pra um atendente real??", "label": "falar_com_humano"}
+{"text": "Bom dia, valeu pela ajuda, pode fechar o chamado", "label": "saudacao_encerramento"}
+{"text": "gostaria de cancelar minha assinatura antes da proxima cobranca", "label": "cancelamento_reembolso"}
+{"text": "boa tarde, gostaria de cancelar minha assinatura antes da proxima cobranca obrigado", "label": "cancelamento_reembolso"}
+{"text": "n to pedindo cancelamento, so quero entender pq veio esse valor na fatura pfv", "label": "pagamento_pix_fatura"}
+{"text": "boa tarde, quais horarios ainda tem vaga disponivel pro a peca em Campinas?", "label": "reagendamento_sessao"}
+{"text": "Solicitei o cancelamento sabado e o dinheiro ainda nao voltou pro pix", "label": "cancelamento_reembolso"}
+{"text": "bom dia, precisa levar ingresso impresso ou so o qr code no celular basta?", "label": "duvida_evento_regras"}
+{"text": "bom dia, tem prazo limite pra fazer troca de titularidade no app?", "label": "transferencia_titularidade"}
+{"text": "pessoal, show, brigadao e otimo dia??", "label": "saudacao_encerramento"}
+{"text": "boa tarde, pode estornar o valor da inscricao ING-774? fiz a reserva errada??", "label": "cancelamento_reembolso"}
+{"text": "por favor, o evento oferece certificado de horas complementares?", "label": "duvida_evento_regras"}
+{"text": "veio uma cobranca dobrada no meu cartao da inscricao de quinta", "label": "pagamento_pix_fatura"}
+{"text": "oi quero conversar com a ouvidoria ou um supervisor humano", "label": "falar_com_humano"}
+{"text": "ola tem prazo limite pra fazer troca de titularidade no app?", "label": "transferencia_titularidade"}
+{"text": "boa tarde, como altero o nome e cpf do titular antes do o festival?", "label": "transferencia_titularidade"}
+{"text": "Por favor, esse robo nao resolve, passa pra um humano", "label": "falar_com_humano"}
+{"text": "surgiu um compromisso no trabalho e preciso reagendar meu horario", "label": "reagendamento_sessao"}
+{"text": "pessoal, perfeito, era so isso mesmo, tchau!", "label": "saudacao_encerramento"}
+{"text": "o banco descontou o pix mas a reserva 109283 ainda aparece n paga urgente", "label": "pagamento_pix_fatura"}
+{"text": "tem como mudar minha sessao de segunda pra outro dia da semana?", "label": "reagendamento_sessao"}
+{"text": "Meu ingresso consta confirmado mas da erro ao gerar o pdf pfv", "label": "acesso_qr_ingresso"}
+{"text": "Pessoal, veio uma cobranca dobrada no meu cartao da inscricao de segunda obrigado", "label": "pagamento_pix_fatura"}
+{"text": "opa quero conversar com a ouvidoria ou um supervisor humano", "label": "falar_com_humano"}
+{"text": "tem prazo limite pra fazer troca de titularidade no app?", "label": "transferencia_titularidade"}
+{"text": "oi n poderei comparecer ao o workshop, quero cancelar e pedir reembolso", "label": "cancelamento_reembolso"}
+{"text": "precisa levar ingresso impresso ou so o qr code no celular basta?", "label": "duvida_evento_regras"}
+{"text": "quero encerrar meu plano recorrente imediatamente", "label": "cancelamento_reembolso"}
+{"text": "preciso reemitir a guia pq o boleto da inscricao passou do vencimento pfv", "label": "pagamento_pix_fatura"}
+{"text": "nao vou pedir estorno, so quero trocar a sessao das 16h pras 20h", "label": "reagendamento_sessao"}
+{"text": "Por favor, surgiu um compromisso no trabalho e preciso reagendar meu horario me ajuda", "label": "reagendamento_sessao"}
+{"text": "Pessoal, o evento oferece certificado de horas complementares?", "label": "duvida_evento_regras"}
+{"text": "bom dia, nao quero transferir pra outra pessoa, quero cancelar e receber o estorno", "label": "cancelamento_reembolso"}
+{"text": "preciso falar direto com uma pessoa do suporte", "label": "falar_com_humano"}
+{"text": "oi meu ingresso consta confirmado mas da erro ao gerar o pdf", "label": "acesso_qr_ingresso"}
+{"text": "por favor, nao chega o token por sms pra logar e ver meus bilhetes obrigado", "label": "acesso_qr_ingresso"}
+{"text": "nao to pedindo estorno, so nao acho o qr code do ingresso no app", "label": "acesso_qr_ingresso"}
+{"text": "o banco descontou o pix mas a reserva 109283 ainda aparece nao paga obrigado", "label": "pagamento_pix_fatura"}
+{"text": "oi nao to pedindo estorno, so nao acho o qr code do ingresso no app", "label": "acesso_qr_ingresso"}
+{"text": "oi precisa levar ingresso impresso ou so o qr code no celular basta?", "label": "duvida_evento_regras"}
+{"text": "o evento oferece certificado de horas complementares?", "label": "duvida_evento_regras"}
+{"text": "o banco descontou o pix mas a reserva RES-319 ainda aparece nao paga", "label": "pagamento_pix_fatura"}
+{"text": "quais comprovantes sao aceitos na entrada pra meia-entrada estudantil?", "label": "duvida_evento_regras"}
+{"text": "que horas comeca o credenciamento e a abertura dos portoes em Curitiba?", "label": "duvida_evento_regras"}
+{"text": "Ola pode confirmar a data e a hora que ficou reservada na entrada 109283?", "label": "reagendamento_sessao"}
+{"text": "nao chega o token por sms pra logar e ver meus bilhetes", "label": "acesso_qr_ingresso"}
+{"text": "tento entrar na plataforma pra pegar o ingresso ING-774 e diz credenciais invalidas", "label": "acesso_qr_ingresso"}
+{"text": "enviei a transferencia pro email errado do meu colega, consegue corrigir?", "label": "transferencia_titularidade"}
+{"text": "bom dia, tudo bem?", "label": "saudacao_encerramento"}
+{"text": "Boa tarde, meu ingresso consta confirmado mas da erro ao gerar o pdf obrigado", "label": "acesso_qr_ingresso"}
+{"text": "Oi tem como mandar outro qr code pix? o anterior expirou??", "label": "pagamento_pix_fatura"}
+{"text": "opa quero encerrar meu plano recorrente imediatamente pfv", "label": "cancelamento_reembolso"}
+{"text": "boa tarde, muito obrigado, ja consegui resolver tudo por aqui!", "label": "saudacao_encerramento"}
+{"text": "pode estornar o valor da inscricao ING-774? fiz a reserva errada", "label": "cancelamento_reembolso"}
+{"text": "boa tarde, solicitei o cancelamento sexta e o dinheiro ainda n voltou pro pix??", "label": "cancelamento_reembolso"}
+{"text": "opa perdi acesso ao email antigo e preciso acessar meu ingresso de sabado obrigado", "label": "acesso_qr_ingresso"}
+{"text": "nao quero mais falar com assistente virtual, chama alguem ai", "label": "falar_com_humano"}
+{"text": "boa tarde, esse robo n resolve, passa pra um humano", "label": "falar_com_humano"}
+{"text": "posso ceder minha entrada de quinta pra outra pessoa usar na portaria?", "label": "transferencia_titularidade"}
+{"text": "por favor me transfere pra um atendente real", "label": "falar_com_humano"}
+{"text": "pessoal, pode estornar o valor da inscricao #5512? fiz a reserva errada", "label": "cancelamento_reembolso"}
+{"text": "opa o aplicativo trava e fecha quando abro o qr code do o festival", "label": "acesso_qr_ingresso"}
+{"text": "boa tarde, nao quero estorno, so quero passar o ingresso ING-774 pro nome do meu irmao urgente", "label": "transferencia_titularidade"}
+{"text": "opa quais horarios ainda tem vaga disponivel pro o show em Curitiba?", "label": "reagendamento_sessao"}
+{"text": "Boa tarde, que horas comeca o credenciamento e a abertura dos portoes em campinas?", "label": "duvida_evento_regras"}
+{"text": "nao chega o token por sms pra logar e ver meus bilhetes!", "label": "acesso_qr_ingresso"}
+{"text": "perfeito, era so isso mesmo, tchau!", "label": "saudacao_encerramento"}
+{"text": "por favor, nao quero transferir pra outra pessoa, quero cancelar e receber o estorno", "label": "cancelamento_reembolso"}
+{"text": "ola show, brigadao e otimo dia??", "label": "saudacao_encerramento"}
+{"text": "posso ceder minha entrada de domingo pra outra pessoa usar na portaria?", "label": "transferencia_titularidade"}
+{"text": "oi n vou pedir estorno, so quero trocar a sessao das 16h pras 20h urgente", "label": "reagendamento_sessao"}
+{"text": "tem algum agente disponivel pra assumir esse chat?", "label": "falar_com_humano"}
+{"text": "Boa tarde, nao chega o token por sms pra logar e ver meus bilhetes??", "label": "acesso_qr_ingresso"}
+{"text": "nao poderei comparecer ao o show, quero cancelar e pedir reembolso", "label": "cancelamento_reembolso"}
+{"text": "tem como mudar minha sessao de quarta pra outro dia da semana?", "label": "reagendamento_sessao"}
+{"text": "Bom dia, veio uma cobranca dobrada no meu cartao da inscricao de terca", "label": "pagamento_pix_fatura"}
+{"text": "bom dia, gostaria de cancelar minha assinatura antes da proxima cobranca", "label": "cancelamento_reembolso"}
+{"text": "por favor, n quero estorno, so quero passar o ingresso ING-774 pro nome do meu irmao", "label": "transferencia_titularidade"}
+{"text": "pessoal, qual a diferenca entre o passe basico e o passe vip do o show?", "label": "duvida_evento_regras"}
+{"text": "opa tem prazo limite pra fazer troca de titularidade no app?", "label": "transferencia_titularidade"}
+{"text": "bom dia, tentei passar dois cartoes diferentes e o pagamento recusa os dois", "label": "pagamento_pix_fatura"}
+{"text": "opa perdi acesso ao email antigo e preciso acessar meu ingresso de segunda", "label": "acesso_qr_ingresso"}
+{"text": "meu ingresso consta confirmado mas da erro ao gerar o pdf", "label": "acesso_qr_ingresso"}
+{"text": "boa tarde, solicitei o cancelamento sexta e o dinheiro ainda n voltou pro pix obrigado", "label": "cancelamento_reembolso"}
+{"text": "pessoal, pode confirmar a data e a hora que ficou reservada na entrada #9034?", "label": "reagendamento_sessao"}
+{"text": "solicitei o cancelamento domingo e o dinheiro ainda nao voltou pro pix", "label": "cancelamento_reembolso"}
+{"text": "como altero o nome e cpf do titular antes do a peca?", "label": "transferencia_titularidade"}
+{"text": "ola preciso reemitir a guia pq o boleto da inscricao passou do vencimento urgente", "label": "pagamento_pix_fatura"}
+{"text": "esse robo nao resolve, passa pra um humano obrigado", "label": "falar_com_humano"}
+{"text": "oi o aplicativo trava e fecha quando abro o qr code do o congresso me ajuda", "label": "acesso_qr_ingresso"}
+{"text": "muito obrigado, ja consegui resolver tudo por aqui!", "label": "saudacao_encerramento"}
+{"text": "ola tento entrar na plataforma pra pegar o ingresso 109283 e diz credenciais invalidas", "label": "acesso_qr_ingresso"}
+{"text": "ola nao quero mais falar com assistente virtual, chama alguem ai obrigado", "label": "falar_com_humano"}
+{"text": "menor de idade pode entrar com autorizacao assinada pelos pais?", "label": "duvida_evento_regras"}
+{"text": "pessoal, pode estornar o valor da inscricao #4821? fiz a reserva errada", "label": "cancelamento_reembolso"}
+{"text": "pessoal, tem algum agente disponivel pra assumir esse chat?", "label": "falar_com_humano"}
+{"text": "boa tarde, menor de idade pode entrar com autorizacao assinada pelos pais?", "label": "duvida_evento_regras"}
+{"text": "ola tem como mudar minha sessao de quarta pra outro dia da semana?", "label": "reagendamento_sessao"}
+{"text": "oi nao vou pedir estorno, so quero trocar a sessao das 16h pras 20h!", "label": "reagendamento_sessao"}
+{"text": "boa tarde, nao quero mais falar com assistente virtual, chama alguem ai", "label": "falar_com_humano"}
+{"text": "bom dia, preciso falar direto com uma pessoa do suporte", "label": "falar_com_humano"}
+{"text": "o aplicativo trava e fecha quando abro o qr code do o congresso", "label": "acesso_qr_ingresso"}
+{"text": "show, brigadao e otimo dia", "label": "saudacao_encerramento"}
+{"text": "oi nao to pedindo estorno, so nao acho o qr code do ingresso no app me ajuda", "label": "acesso_qr_ingresso"}
+{"text": "Ola quais comprovantes sao aceitos na entrada pra meia-entrada estudantil?", "label": "duvida_evento_regras"}
+{"text": "Pessoal, muito obrigado, ja consegui resolver tudo por aqui!", "label": "saudacao_encerramento"}
+{"text": "bom dia, enviei a transferencia pro email errado do meu colega, consegue corrigir?", "label": "transferencia_titularidade"}
+{"text": "Por favor, valeu pela ajuda, pode fechar o chamado urgente", "label": "saudacao_encerramento"}
+{"text": "Boa tarde, tem algum agente disponivel pra assumir esse chat?", "label": "falar_com_humano"}
+{"text": "nao to pedindo cancelamento, so quero entender pq veio esse valor na fatura", "label": "pagamento_pix_fatura"}
+{"text": "boa tarde, posso ceder minha entrada de domingo pra outra pessoa usar na portaria?", "label": "transferencia_titularidade"}
+{"text": "Oi tentei passar dois cartoes diferentes e o pagamento recusa os dois??", "label": "pagamento_pix_fatura"}
+{"text": "ola boa noite", "label": "saudacao_encerramento"}
+{"text": "valeu pela ajuda, pode fechar o chamado", "label": "saudacao_encerramento"}

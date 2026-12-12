@@ -1,0 +1,47 @@
+{
+  "models": {
+    "bertimbau-base": {
+      "hf_id": "neuralmind/bert-base-portuguese-cased",
+      "family": "encoder",
+      "trust_remote_code": false,
+      "max_length": 256,
+      "batch_size": 16,
+      "grad_accum": 1,
+      "lr": 3e-5,
+      "epochs": 6,
+      "attn_implementation": "eager",
+      "notes": "Classic PT-BR BERT (110M params, ~110 MB INT8 ONNX). Strong on informal Brazilian chat."
+    },
+    "mmbert-small": {
+      "hf_id": "jhu-clsp/mmBERT-small",
+      "family": "encoder",
+      "trust_remote_code": false,
+      "max_length": 512,
+      "batch_size": 16,
+      "grad_accum": 1,
+      "lr": 5e-5,
+      "epochs": 6,
+      "attn_implementation": "eager",
+      "notes": "ModernBERT multilingual (140M total / 42M non-embd, 256K vocab, 8K native ctx)."
+    },
+    "eurobert-210m": {
+      "hf_id": "EuroBERT/EuroBERT-210m",
+      "family": "encoder",
+      "trust_remote_code": false,
+      "max_length": 512,
+      "batch_size": 8,
+      "grad_accum": 2,
+      "lr": 3e-5,
+      "epochs": 6,
+      "attn_implementation": "eager",
+      "notes": "Modern European/multilingual encoder (210M params, RoPE + GQA, 8K native ctx)."
+    }
+  },
+  "phase2_planned": {
+    "qwen3.5-0.8b-decision": {
+      "hf_id": "unsloth/Qwen3.5-0.8B",
+      "family": "decision-llm",
+      "notes": "Phase 2: Unsloth FastDecisionModel QLoRA (~500 MB Q4) for richer multi-field routing or Tier-2 local fallback."
+    }
+  }
+}
