@@ -67,8 +67,9 @@ UNIVERSAL_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("formatted_cpf", re.compile(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b")),
 ]
 
-# Files allowed to mention placeholder patterns or lockfile hashes
-SKIP_CONTENT_PATHS = {
+# Files allowed to contain universal regex definitions or lockfile hashes
+# (local .private-denylist is STILL enforced on these files!)
+SKIP_UNIVERSAL_PATHS = {
     "runtime/node/package-lock.json",
     "src/git_guard.py",
 }
@@ -143,12 +144,14 @@ def check_text_lines(
     source_label: str,
     text: str,
     local_patterns: list[tuple[str, re.Pattern[str]]],
+    check_universal: bool = True,
 ) -> list[str]:
     errors: list[str] = []
     for line_no, line in enumerate(text.splitlines(), start=1):
-        for label, pat in UNIVERSAL_PATTERNS:
-            if pat.search(line):
-                errors.append(f"[CONTENT BLOCK:{label}] {source_label}:{line_no}")
+        if check_universal:
+            for label, pat in UNIVERSAL_PATTERNS:
+                if pat.search(line):
+                    errors.append(f"[CONTENT BLOCK:{label}] {source_label}:{line_no}")
         for label, pat in local_patterns:
             if pat.search(line):
                 errors.append(f"[CONTENT BLOCK:{label}] {source_label}:{line_no} (matched local .private-denylist)")
@@ -164,15 +167,17 @@ def check_content(
         mb = len(raw_bytes) / (1024 * 1024)
         return [f"[OVERSIZED FILE] '{rel_path}' is {mb:.2f} MB (limit {MAX_FILE_BYTES / (1024 * 1024):.1f} MB)"]
 
-    if rel_path in SKIP_CONTENT_PATHS:
-        return []
-
     try:
         text = raw_bytes.decode("utf-8")
     except UnicodeDecodeError:
         return []
 
-    return check_text_lines(rel_path, text, local_patterns)
+    return check_text_lines(
+        rel_path,
+        text,
+        local_patterns,
+        check_universal=(rel_path not in SKIP_UNIVERSAL_PATHS),
+    )
 
 
 def _git_blob_bytes(spec: str) -> bytes:
