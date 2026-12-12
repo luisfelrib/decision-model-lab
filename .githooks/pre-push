@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "$REPO_ROOT"
+
+PYTHON_BIN=".venv/bin/python"
+if [[ ! -x "$PYTHON_BIN" ]]; then
+  PYTHON_BIN="python3"
+fi
+
+ZERO_SHA="0000000000000000000000000000000000000000"
+
+# 1. Scan every commit being pushed (catches --no-verify commits and git add -f leaks)
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [[ -z "${local_sha:-}" || "$local_sha" == "$ZERO_SHA" ]] && continue
+  if [[ "$remote_sha" == "$ZERO_SHA" ]]; then
+    RANGE="$local_sha"
+  else
+    RANGE="${remote_sha}..${local_sha}"
+  fi
+  "$PYTHON_BIN" src/git_guard.py --commits "$RANGE"
+done
+
+# 2. Full repository syntax & TypeScript verification
+"$PYTHON_BIN" -m py_compile src/*.py runtime/python/*.py
+if [[ -d runtime/node/node_modules ]]; then
+  (cd runtime/node && npm run build >/dev/null)
+fi
+echo "[pre-push] All privacy & build gates passed."

@@ -20,7 +20,8 @@ data/real/
 *.pt
 *.gguf
 
-# OS / Editor
+# OS / Editor / Local Privacy Guards
 .DS_Store
 *.swp
 .env
+.private-denylist

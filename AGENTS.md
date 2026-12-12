@@ -24,7 +24,10 @@
   - Fit Temperature Scaling and confidence/margin thresholds strictly on `val` — evaluate strictly on held-out `test` and `ood`.
   - Always keep the fast `TF-IDF + LogisticRegression` baseline (`make baseline`) in comparisons.
   - Always verify ONNX FP32 vs. INT8 parity (`agreement`, `f1_delta`, `max_abs_logit_diff`), CPU p50/p95 latency, and total bundle size against the `<= 500 MB` budget.
-- **Privacy:** Never commit `data/real/`, `artifacts/`, `results/`, real customer logs, API keys, or personal paths (`/home/...`, `/Users/...`).
+- **Privacy & deterministic Git gates (NEVER BYPASS):**
+  - Never commit `data/real/`, `artifacts/`, `results/`, real customer logs, API keys, `.private-denylist`, or personal paths (`/home/...`, `/Users/...`).
+  - **NEVER** run `git add -f` on `data/real/`, `artifacts/`, or `results/`, **NEVER** weaken `.gitignore`, and **NEVER** bypass `.githooks/pre-commit` or `.githooks/pre-push` with `--no-verify`.
+  - Repo ships with deterministic Git hooks (`.githooks/pre-commit`, `.githooks/pre-push` powered by `src/git_guard.py`) enforcing forbidden path prefixes, binary weight extensions, max file size, personal paths/secrets/PII, and optional local git-ignored `.private-denylist` regexes. Always run `make install-hooks` on fresh clones.
 
 ## Key Files
 - `configs/models.json` — Model registry (`bertimbau-base`, `mmbert-small`, `eurobert-210m`, plus Phase 2 `qwen3.5-0.8b-decision`).
@@ -64,7 +67,6 @@ All 4 models trained on GTX 1660 SUPER 6 GB and verified on CPU INT8:
 2. **Optional production hardening:** Add Prometheus `/metrics` endpoint, shadow-mode logging, and CI check enforcing Docker image size `<= 500 MB`.
 
 ## Required Checks Before Commit / Push
-1. `.venv/bin/python -m py_compile src/*.py runtime/python/*.py`
-2. `cd runtime/node && npm run build` (must pass `tsc` with zero errors)
-3. `make smoke-ts MODEL=bertimbau-base` (when an exported bundle exists in `artifacts/`)
-4. Verify `git status` contains zero files from `data/real/`, `artifacts/`, `results/`, `.venv/`, or `node_modules/`, and zero personal paths (`/home/...`).
+1. `make check` (runs `src/git_guard.py --head`, `py_compile`, and `tsc` in `runtime/node`)
+2. `make smoke-ts MODEL=bertimbau-base` (when an exported bundle exists in `artifacts/`)
+3. Verify `git config core.hooksPath` is `.githooks` (otherwise run `make install-hooks`) and `git status` contains zero files from `data/real/`, `artifacts/`, `results/`, `.venv/`, or `node_modules/`.

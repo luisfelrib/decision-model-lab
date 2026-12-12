@@ -8,7 +8,7 @@ BUNDLE ?= artifacts/$(MODEL)/bundle
 STACK ?= py
 EXTRA ?=
 
-.PHONY: help setup data baseline train export bench-all compare \
+.PHONY: help setup install-hooks guard data baseline train export bench-all compare \
         init lab-train lab-update lab-list poc poc-all poc-down \
         runtime-py runtime-ts smoke-ts check
 
@@ -39,11 +39,22 @@ help:
 	@echo "  make runtime-py MODEL=bertimbau-base           Run local Python FastAPI server (:8000)"
 	@echo "  make runtime-ts MODEL=bertimbau-base           Build & run local Node/TS server (:8080)"
 	@echo "  make smoke-ts MODEL=bertimbau-base             Run Node/TS ONNX smoke test"
-	@echo "  make check                                     Run py_compile + TypeScript build check"
+	@echo "  make install-hooks                             Activate Git pre-commit & pre-push privacy/build gates"
+	@echo "  make guard                                     Audit HEAD against forbidden paths, PII, secrets & .private-denylist"
+	@echo "  make check                                     Run guard + py_compile + TypeScript build check"
 
 setup:
 	python3 -m venv .venv
 	$(PIP) install -r requirements.txt
+	$(MAKE) install-hooks
+
+install-hooks:
+	chmod +x .githooks/pre-commit .githooks/pre-push
+	git config core.hooksPath .githooks
+	@echo "[hooks] Activated .githooks/pre-commit and .githooks/pre-push"
+
+guard:
+	$(PY) src/git_guard.py --head
 
 data:
 	$(PY) src/prepare_data.py --generate-sample --out-dir $(DATA_DIR)
@@ -105,6 +116,6 @@ runtime-ts:
 smoke-ts:
 	cd runtime/node && npm run build && MODEL_BUNDLE_DIR=../../artifacts/$(MODEL)/bundle node dist/smoke.js
 
-check:
+check: guard
 	$(PY) -m py_compile src/*.py runtime/python/*.py
 	cd runtime/node && npm run build

@@ -207,6 +207,7 @@ flowchart LR
 ```
 
 - **Full JSONL schemas (single-turn, multi-turn, `gold_cases`, playbook synthetics) & date-versioned private local workspace guide (`data/real/YYYY-MM-DD_<domain>/`, 100% git-ignored):** 👉 **[docs/DATASET_AND_TRAINING_GUIDE.md](docs/DATASET_AND_TRAINING_GUIDE.md)**
+- **Deterministic Git Privacy Gates (`pre-commit` & `pre-push`):** `make setup` (or `make install-hooks`) enables `.githooks/pre-commit` and `.githooks/pre-push` (`src/git_guard.py`), which hard-block `data/real/`, `artifacts/`, `results/`, model weights, oversized files, API keys/PII, and personal paths even against `git add -f`. You can also add a git-ignored `.private-denylist` file (one case-insensitive regex per line) to deterministically block private client/project names locally without storing them in Git.
 - **GPU Hardware Note (GTX 16xx vs. Tensor Core GPUs):** On **GTX 1660 SUPER / GTX 16xx (Turing SM 7.5 without Tensor Cores)** under PyTorch CUDA 12.6, `--no-fp16` (pure FP32) is **4.5–5.6x faster** than FP16 at the exact same VRAM — `lab_cli.py` auto-detects this and enables `--no-fp16` automatically. On Tensor Core GPUs (RTX / T4 / L4), FP16 runs natively at full speed.
 
 ---
