@@ -1,9 +1,9 @@
 # Datasets
 
-## 1. Dataset Público de Exemplo (`data/sample_ptbr/`)
+## 1. Public PT-BR Sample Dataset (`data/sample_ptbr/`)
 
-Gerado via `make data` (`scripts/prepare_data.py --generate-sample`) sobre um domínio público de **SAC de Plataforma Digital de Eventos & Ingressos**:
-- **8 intenções coloquiais em PT-BR:**
+Generated via `make data` (`src/prepare_data.py --generate-sample`) on a public **Digital Events & Ticketing Platform SAC** domain:
+- **8 colloquial Brazilian Portuguese intents:**
   - `acesso_qr_ingresso`
   - `pagamento_pix_fatura`
   - `cancelamento_reembolso`
@@ -12,24 +12,24 @@ Gerado via `make data` (`scripts/prepare_data.py --generate-sample`) sobre um do
   - `duvida_evento_regras`
   - `falar_com_humano`
   - `saudacao_encerramento`
-- **Splits disjuntos por template** (`train.jsonl`, `val.jsonl`, `test.jsonl`) com zero vazamento de texto, gírias brasileiras e armadilhas de negação (*"nao quero cancelar meu ingresso nao, so quero transferir pro nome da minha irma"*).
-- **Split explícito de Out-Of-Domain (`ood.jsonl`)** com 40 mensagens fora de domínio para medir rejeição via `FALLBACK`.
+- **Template-disjoint splits** (`train.jsonl`, `val.jsonl`, `test.jsonl`) with zero text overlap, Brazilian slang/typos, and negation traps (e.g., *"nao quero cancelar meu ingresso nao, so quero transferir pro nome da minha irma"*).
+- **Explicit Out-Of-Domain (`ood.jsonl`) split** of 40 off-topic messages to benchmark `FALLBACK` rejection.
 
-## 2. Dados Privados Reais Versionados por Data (`data/real/`)
+## 2. Private Date-Versioned Datasets (`data/real/`)
 
-A pasta `data/real/` está no `.gitignore` para que dados de clientes e logs reais **nunca** sejam commitados no Git.
+`data/real/` is git-ignored so real customer logs and private playbooks are **never** committed.
 
-Organize seus ciclos localmente por data usando a CLI `scripts/lab_cli.py`:
+Create a dated private workspace via the unified CLI:
 ```bash
-.venv/bin/python scripts/lab_cli.py init --name meu_dominio
+.venv/bin/python src/lab_cli.py init --name my_domain
 ```
-Isso cria automaticamente:
+This creates:
 ```text
-data/real/YYYY-MM-DD_meu_dominio/
-  raw/      # exports brutos (turns.jsonl, gold_cases.jsonl)
-  split/    # saída limpa de prepare_data.py ou prepare_jev_dataset.py
-artifacts/YYYY-MM-DD_meu_dominio/
-results/YYYY-MM-DD_meu_dominio/
+data/real/YYYY-MM-DD_my_domain/
+  raw/      # raw exports (turns.jsonl, gold_cases.jsonl)
+  split/    # cleaned output of prepare_data.py or prepare_jev_dataset.py
+artifacts/YYYY-MM-DD_my_domain/
+results/YYYY-MM-DD_my_domain/
 ```
 
-Para os schemas JSONL completos (turno único, multi-turno, `gold_cases`, replay de API remota e destilação de playbook), consulte **[docs/DATASET_AND_TRAINING_GUIDE.md](../docs/DATASET_AND_TRAINING_GUIDE.md)**.
+For full JSONL schemas (single-turn, multi-turn, `gold_cases`, remote API replay, and playbook synthetic distillation), see **[docs/DATASET_AND_TRAINING_GUIDE.md](../docs/DATASET_AND_TRAINING_GUIDE.md)**.

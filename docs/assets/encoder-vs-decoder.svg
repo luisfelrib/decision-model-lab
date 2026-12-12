@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 540" width="980" height="540" role="img" aria-label="Encoder Bidirecional vs LLM Decoder para Modelos de Decisão">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 540" width="980" height="540" role="img" aria-label="Bidirectional Encoder vs Decoder LLM for Decision Routing">
   <defs>
     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#0b1120"/>
@@ -36,88 +36,84 @@
   <rect x="0" y="0" width="980" height="540" rx="16" fill="url(#bgGrad)" stroke="#1e293b" stroke-width="2"/>
 
   <!-- Header -->
-  <text x="32" y="40" class="title">Por que um Encoder de 110M vence um LLM Decoder para Decisão?</text>
-  <text x="32" y="61" class="subtitle">LLMs combinam várias técnicas para gerar texto livre; roteamento de K classes é compreensão discriminativa em 1 único passo.</text>
+  <text x="32" y="40" class="title">Why a 110M Encoder Beats a Multi-Billion Decoder LLM for Routing</text>
+  <text x="32" y="61" class="subtitle">LLMs combine several techniques for open-ended generation; K-class routing is discriminative understanding in a single pass.</text>
 
   <!-- LEFT PANEL: DECODER / LLM -->
   <rect x="30" y="82" width="445" height="352" rx="14" fill="url(#decGrad)" stroke="#9f1239" stroke-width="1.5"/>
-  <text x="50" y="110" class="card-title" fill="#fda4af">LLM Decoder-Only (GPT / Gemini / Llama)</text>
+  <text x="50" y="110" class="card-title" fill="#fda4af">Decoder-Only LLM (GPT / Gemini / Llama)</text>
   <rect x="336" y="93" width="122" height="22" rx="11" fill="#4c0519" stroke="#f43f5e" stroke-width="1"/>
-  <text x="397" y="108" text-anchor="middle" class="badge" fill="#fda4af">AUTOREGRESSIVO</text>
+  <text x="397" y="108" text-anchor="middle" class="badge" fill="#fda4af">AUTOREGRESSIVE</text>
 
   <!-- Input box Decoder -->
   <rect x="50" y="128" width="405" height="44" rx="8" fill="#1e1b2e" stroke="#475569"/>
-  <text x="64" y="147" class="label">Entrada a CADA requisição:</text>
-  <text x="64" y="163" class="small">Prompt com ~17 KB de regras + exemplos + histórico + mensagem</text>
+  <text x="64" y="147" class="label">Sent on EVERY single request:</text>
+  <text x="64" y="163" class="small">~17 KB system prompt with rules + criteria + history + user message</text>
 
   <line x1="252" y1="172" x2="252" y2="196" stroke="#fb7185" stroke-width="1.8" marker-end="url(#arrowRose)"/>
 
   <!-- Causal Attention Box -->
   <rect x="50" y="200" width="405" height="96" rx="8" fill="#1e1b2e" stroke="#f43f5e" stroke-dasharray="4 3"/>
-  <text x="64" y="220" class="label" fill="#fda4af">Atenção Causal (só olha para trás) + Geração Token-a-Token</text>
-  <!-- Tokens -->
+  <text x="64" y="220" class="label" fill="#fda4af">Causal Attention (left-to-right only) + Token-by-Token Decoding</text>
   <rect x="66" y="232" width="62" height="24" rx="5" fill="#312e81"/><text x="97" y="248" text-anchor="middle" class="mono" fill="#e0e7ff">não</text>
   <rect x="140" y="232" width="62" height="24" rx="5" fill="#312e81"/><text x="171" y="248" text-anchor="middle" class="mono" fill="#e0e7ff">quero</text>
   <rect x="214" y="232" width="76" height="24" rx="5" fill="#312e81"/><text x="252" y="248" text-anchor="middle" class="mono" fill="#e0e7ff">cancelar</text>
   <rect x="302" y="232" width="66" height="24" rx="5" fill="#312e81"/><text x="335" y="248" text-anchor="middle" class="mono" fill="#e0e7ff">quero</text>
   <rect x="380" y="232" width="62" height="24" rx="5" fill="#312e81"/><text x="411" y="248" text-anchor="middle" class="mono" fill="#e0e7ff">trocar</text>
-  <!-- Unidirectional arrows -->
   <line x1="128" y1="244" x2="138" y2="244" stroke="#fb7185" stroke-width="1.5" marker-end="url(#arrowRose)"/>
   <line x1="202" y1="244" x2="212" y2="244" stroke="#fb7185" stroke-width="1.5" marker-end="url(#arrowRose)"/>
   <line x1="290" y1="244" x2="300" y2="244" stroke="#fb7185" stroke-width="1.5" marker-end="url(#arrowRose)"/>
   <line x1="368" y1="244" x2="378" y2="244" stroke="#fb7185" stroke-width="1.5" marker-end="url(#arrowRose)"/>
-  <text x="64" y="280" class="small">Loop de decoding: gera {"{"} "intent": "..." {"}"} 1 token por passo (KV-cache)</text>
+  <text x="64" y="280" class="small">Decoding loop: generates {"{"} "intent": "..." {"}"} 1 token per step (KV-cache)</text>
 
   <line x1="252" y1="296" x2="252" y2="320" stroke="#fb7185" stroke-width="1.8" marker-end="url(#arrowRose)"/>
 
   <!-- Output stats Decoder -->
   <rect x="50" y="324" width="405" height="94" rx="8" fill="#18121e" stroke="#881337"/>
-  <text x="64" y="346" class="label" fill="#fda4af">Custo operacional em produção:</text>
-  <text x="64" y="366" class="small">• Latência típica: <tspan fill="#fda4af" font-weight="700">195 – 1.500 ms</tspan> (rede + prefill + decoding)</text>
-  <text x="64" y="384" class="small">• Custo variável por token/chamada + risco de timeout/outage</text>
-  <text x="64" y="402" class="small">• Requer GPU pesada (ou API externa) e validação de JSON</text>
+  <text x="64" y="346" class="label" fill="#fda4af">Production operational cost:</text>
+  <text x="64" y="366" class="small">• Typical latency: <tspan fill="#fda4af" font-weight="700">195 – 1,500 ms</tspan> (network + prefill + decoding)</text>
+  <text x="64" y="384" class="small">• Variable token/API billing + timeout &amp; outage risk</text>
+  <text x="64" y="402" class="small">• Requires heavy GPU (or external API) + JSON schema parsing</text>
 
   <!-- RIGHT PANEL: ENCODER + CLASSIFIER HEAD -->
   <rect x="505" y="82" width="445" height="352" rx="14" fill="url(#encGrad)" stroke="#0284c7" stroke-width="1.5"/>
-  <text x="525" y="110" class="card-title" fill="#7dd3fc">Encoder Bidirecional (BERTimbau / mmBERT)</text>
+  <text x="525" y="110" class="card-title" fill="#7dd3fc">Bidirectional Encoder (BERTimbau / mmBERT)</text>
   <rect x="822" y="93" width="112" height="22" rx="11" fill="#082f49" stroke="#38bdf8" stroke-width="1"/>
   <text x="878" y="108" text-anchor="middle" class="badge" fill="#7dd3fc">1 FORWARD PASS</text>
 
   <!-- Input box Encoder -->
   <rect x="525" y="128" width="405" height="44" rx="8" fill="#0f172a" stroke="#334155"/>
-  <text x="539" y="147" class="label">Entrada enxuta (regras já destiladas nos pesos!):</text>
-  <text x="539" y="163" class="small">contexto_atual + mensagem + até 4 turnos curtos (~60–200 tokens)</text>
+  <text x="539" y="147" class="label">Compact input (playbook rules compiled into weights!):</text>
+  <text x="539" y="163" class="small">current_context + message + up to 4 short turns (~60–200 tokens)</text>
 
   <line x1="727" y1="172" x2="727" y2="196" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
 
   <!-- Bidirectional Attention Box -->
   <rect x="525" y="200" width="405" height="96" rx="8" fill="#0f172a" stroke="#38bdf8"/>
-  <text x="539" y="220" class="label" fill="#7dd3fc">Atenção Bidirecional Total (todos os tokens se veem juntos)</text>
-  <!-- Tokens -->
+  <text x="539" y="220" class="label" fill="#7dd3fc">Full Bidirectional Attention (every token attends to every token)</text>
   <rect x="541" y="232" width="62" height="24" rx="5" fill="#0369a1"/><text x="572" y="248" text-anchor="middle" class="mono" fill="#f0f9ff">não</text>
   <rect x="615" y="232" width="62" height="24" rx="5" fill="#0369a1"/><text x="646" y="248" text-anchor="middle" class="mono" fill="#f0f9ff">quero</text>
   <rect x="689" y="232" width="76" height="24" rx="5" fill="#0369a1"/><text x="727" y="248" text-anchor="middle" class="mono" fill="#f0f9ff">cancelar</text>
   <rect x="777" y="232" width="66" height="24" rx="5" fill="#0369a1"/><text x="810" y="248" text-anchor="middle" class="mono" fill="#f0f9ff">quero</text>
   <rect x="855" y="232" width="62" height="24" rx="5" fill="#0369a1"/><text x="886" y="248" text-anchor="middle" class="mono" fill="#f0f9ff">trocar</text>
-  <!-- Bidirectional arcs -->
   <path d="M 572 260 Q 727 282 886 260" fill="none" stroke="#38bdf8" stroke-width="1.4"/>
   <path d="M 646 260 Q 727 274 810 260" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.8"/>
   <path d="M 572 260 Q 650 272 727 260" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.8"/>
-  <text x="539" y="286" class="small">Cabeça Linear (K logits) → Temperature Scaling (z / T) → Softmax calibrado</text>
+  <text x="539" y="286" class="small">Linear Head (K logits) → Temperature Scaling (z / T) → Calibrated Softmax</text>
 
   <line x1="727" y1="296" x2="727" y2="320" stroke="#34d399" stroke-width="1.8" marker-end="url(#arrowGreen)"/>
 
   <!-- Output stats Encoder -->
   <rect x="525" y="324" width="405" height="94" rx="8" fill="#0b1f1c" stroke="#059669"/>
-  <text x="539" y="346" class="label" fill="#6ee7b7">Eficiência em produção (ONNX INT8 local):</text>
-  <text x="539" y="366" class="small">• Latência real em CPU: <tspan fill="#6ee7b7" font-weight="700">5 – 20 ms</tspan> (zero GPU, zero PyTorch)</text>
-  <text x="539" y="384" class="small">• Bundle <tspan fill="#6ee7b7" font-weight="700">135 – 172 MB</tspan> → Docker final <tspan fill="#6ee7b7" font-weight="700">454 – 484 MB</tspan></text>
-  <text x="539" y="402" class="small">• Probabilidade real calibrada (ECE 0,009–0,025) + <tspan fill="#fbbf24" font-weight="700">FALLBACK</tspan> seguro</text>
+  <text x="539" y="346" class="label" fill="#6ee7b7">Production efficiency (local ONNX INT8):</text>
+  <text x="539" y="366" class="small">• Real CPU latency: <tspan fill="#6ee7b7" font-weight="700">5 – 20 ms</tspan> (zero GPU, zero PyTorch)</text>
+  <text x="539" y="384" class="small">• Bundle <tspan fill="#6ee7b7" font-weight="700">135 – 172 MB</tspan> → Full Docker <tspan fill="#6ee7b7" font-weight="700">454 – 484 MB</tspan></text>
+  <text x="539" y="402" class="small">• Calibrated probabilities (ECE 0.009–0.025) + safe <tspan fill="#fbbf24" font-weight="700">FALLBACK</tspan></text>
 
   <!-- BOTTOM CALLOUT: CASCADE -->
   <rect x="30" y="450" width="920" height="68" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
   <rect x="46" y="468" width="150" height="32" rx="8" fill="#064e3b" stroke="#10b981"/>
-  <text x="121" y="489" text-anchor="middle" class="badge" fill="#6ee7b7">NA PRÁTICA: CASCATA</text>
-  <text x="214" y="479" class="label">Use os dois juntos: <tspan fill="#7dd3fc">Encoder INT8 (Tier 1)</tspan> resolve 75–90% localmente em ~10 ms e aciona o <tspan fill="#fda4af">LLM / API (Tier 2)</tspan> só nos 10–25% duvidosos.</text>
-  <text x="214" y="499" class="small">Resultado medido: latência média 3–4x menor, corte de 67–87% nas chamadas remotas e acurácia igual ou superior à API isolada.</text>
+  <text x="121" y="489" text-anchor="middle" class="badge" fill="#6ee7b7">IN PRACTICE: CASCADE</text>
+  <text x="214" y="479" class="label">Combine both: <tspan fill="#7dd3fc">INT8 Encoder (Tier 1)</tspan> resolves 75–90% locally in ~10 ms and delegates only the ambiguous 10–25% to <tspan fill="#fda4af">LLM / API (Tier 2)</tspan>.</text>
+  <text x="214" y="499" class="small">Measured result: 3–4x lower average latency, 67–87% fewer remote API calls, and equal or higher accuracy than the remote API alone.</text>
 </svg>

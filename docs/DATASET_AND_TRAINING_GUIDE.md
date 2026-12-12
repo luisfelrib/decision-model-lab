@@ -1,45 +1,44 @@
-# Guia de Dados, Treino, Avaliação e Versionamento Local (Agnóstico de Domínio)
+# Dataset, Training, Evaluation & Local Versioning Guide (Domain-Agnostic)
 
-Este guia documenta como estruturar seus próprios dados privados (turno único ou conversas multi-turno), criar uma suíte de ouro (`gold_cases`), destilar regras de playbook em exemplos sintéticos, rodar o pipeline completo de treino/calibração/ONNX INT8 e manter tudo organizado localmente por data **sem nunca vazar dados no Git**.
+This guide explains how to structure your private datasets (single-turn or multi-turn conversations), create a hand-crafted `gold_cases` evaluation suite, optionally distill playbook rules into zero-leakage synthetic examples, run the end-to-end training & ONNX INT8 export pipeline, and organize date-versioned local runs **without ever leaking private data into Git**.
 
 ---
 
-## 1. Estrutura de Pastas Local por Data (100% Privada / Git-Ignored)
+## 1. Date-Versioned Local Workspace (100% Private / Git-Ignored)
 
-As pastas `data/real/`, `artifacts/` e `results/` já estão listadas no `.gitignore`. Adote o prefixo `YYYY-MM-DD_<dominio>` em cada ciclo de treino ou atualização de regras para comparar versões lado a lado e fazer rollback trivial:
+`data/real/`, `artifacts/`, and `results/` are all listed in `.gitignore`. Use a `YYYY-MM-DD_<domain>` prefix for every training or retraining cycle so you can compare versions side-by-side and roll back trivially:
 
 ```text
 decision-model-lab/
 ├── data/
-│   ├── sample_ptbr/                         # Público (sintético de exemplo, versionado no Git)
-│   └── real/                                # GIT-IGNORED (privado e local)
-│       ├── 2026-12-12_suporte_v1/
+│   ├── sample_ptbr/                         # Public sample (Events & Ticketing SAC, committed)
+│   └── real/                                # GIT-IGNORED (private & local only)
+│       ├── 2026-12-12_support_v1/
 │       │   ├── raw/
-│       │   │   ├── turns.jsonl              # Logs históricos exportados
-│       │   │   ├── gold_cases.jsonl         # Casos de ouro escritos à mão
-│       │   │   └── playbook.md              # (Opcional) Regras/critérios atuais do roteador
-│       │   ├── split/                       # Saída limpa do prepare_jev_dataset.py
-│       │   │   ├── train.jsonl
-│       │   │   ├── val.jsonl
-│       │   │   ├── test.jsonl
-│       │   │   ├── jev_test.jsonl           # (Opcional) Amostra com replay de API remota
-│       │   │   ├── gold_cases.jsonl
-│       │   │   └── dataset_report.json
-│       │   └── split_v2_playbook/           # (Opcional) Real + sintético destilado do playbook
-│       └── 2027-01-15_suporte_v2/           # Próximo ciclo com logs de fallback do Flywheel
-├── artifacts/                               # GIT-IGNORED (pesos treinados e bundles ONNX)
-│   └── 2026-12-12_suporte_v1/
+│       │   │   ├── turns.jsonl              # Exported historical interactions
+│       │   │   ├── gold_cases.jsonl         # Hand-crafted gold evaluation suite
+│       │   │   └── playbook.md              # (Optional) Active routing rules/criteria
+│       │   └── split/                       # Output of prepare_jev_dataset.py / prepare_data.py
+│       │       ├── train.jsonl
+│       │       ├── val.jsonl
+│       │       ├── test.jsonl
+│       │       ├── jev_test.jsonl           # (Optional) Remote-API replay comparison slice
+│       │       ├── gold_cases.jsonl
+│       │       └── dataset_report.json
+│       └── 2027-01-15_support_v2/           # Next flywheel cycle (lab_cli.py update)
+├── artifacts/                               # GIT-IGNORED (checkpoints & ONNX bundles)
+│   └── 2026-12-12_support_v1/
 │       ├── tfidf-logreg/model.pkl
 │       ├── bertimbau-base/
-│       │   ├── checkpoint/                  # Checkpoint PyTorch (só treino)
-│       │   ├── model_fp32.onnx              # Intermediário FP32
-│       │   └── bundle/                      # ÚNICA pasta que vai para produção / Docker!
+│       │   ├── checkpoint/                  # PyTorch training checkpoint
+│       │   ├── model_fp32.onnx              # Intermediate FP32 export
+│       │   └── bundle/                      # ONLY folder shipped to production / Docker!
 │       │       ├── model_int8.onnx
 │       │       ├── tokenizer.json
 │       │       └── decision_meta.json
 │       └── mmbert-small/bundle/
-└── results/                                 # GIT-IGNORED (relatórios JSON por ciclo)
-    └── 2026-12-12_suporte_v1/
+└── results/                                 # GIT-IGNORED (JSON benchmark reports)
+    └── 2026-12-12_support_v1/
         ├── tfidf-logreg.json
         ├── bertimbau-base.json
         └── jev_suite_comparison.json
@@ -47,49 +46,49 @@ decision-model-lab/
 
 ---
 
-## 2. Formatos de Dados (JSONL) e Atributos
+## 2. JSONL Data Formats & Field Attributes
 
-Todos os arquivos são **JSON Lines (`.jsonl`)**, um objeto JSON válido por linha, codificados em UTF-8.
+All files use **JSON Lines (`.jsonl`)** — one valid UTF-8 JSON object per line.
 
-### 2.1. Modo A — Turno Único (`scripts/prepare_data.py`)
-Ideal quando a mensagem atual sozinha já define a intenção (ex.: triagem de tickets, roteamento de e-mail, abertura de chat).
+### 2.1. Mode A — Single-Turn Classification (`src/prepare_data.py`)
+Best when the user's message alone determines the route (e.g., ticket triage, email routing, single-message intent classification).
 
-| Campo | Tipo | Obrigatório | Descrição |
+| Field | Type | Required | Description |
 | :--- | :---: | :---: | :--- |
-| `text` | `string` | Sim | Mensagem do usuário em PT-BR (nome customizável via `--text-col`). |
-| `label` | `string` | Sim | Classe/intenção esperada (nome customizável via `--label-col`). |
-| `created_at` | `string` (ISO-8601) | Opcional | Timestamp para split cronológico via `--time-col` (evita vazamento temporal). |
+| `text` | `string` | Yes | User message in PT-BR (customizable via `--text-col`). |
+| `label` | `string` | Yes | Target intent/class (customizable via `--label-col`). |
+| `created_at` | `string` (ISO-8601) | Optional | Timestamp for chronological splitting via `--time-col` (prevents temporal leakage). |
 
-Exemplo (`raw/messages.jsonl` — domínio ilustrativo de SAC de Eventos & Ingressos):
+Example (`raw/messages.jsonl` — illustrative Digital Events & Ticketing SAC domain):
 ```json
 {"text": "ja paguei o pix do ingresso faz 2h e ainda consta como pendente", "label": "pagamento_pix_fatura", "created_at": "2026-12-01T14:22:00Z"}
 {"text": "nao quero cancelar nao, so quero transferir pro nome da minha irma", "label": "transferencia_titularidade", "created_at": "2026-12-01T14:25:10Z"}
 {"text": "qual a previsao do tempo em curitiba amanha?", "label": "OOD", "created_at": "2026-12-01T14:28:00Z"}
 ```
-*(Se você tiver exemplos reais fora de domínio rotulados como `"OOD"` ou `"fallback"`, passe `--ood-label OOD` para gerar `ood.jsonl` automaticamente.)*
+*(If your logs contain real Out-Of-Domain examples labeled `"OOD"` or `"fallback"`, pass `--ood-label OOD` to automatically generate `ood.jsonl`.)*
 
 ---
 
-### 2.2. Modo B — Roteador Multi-Turno com Contexto (`scripts/prepare_jev_dataset.py`)
-Ideal para assistentes conversacionais onde respostas curtas (*"sim"*, *"no tamanho M"*, *"e em azul?"*) dependem do contexto ativo e dos turnos anteriores.
+### 2.2. Mode B — Multi-Turn Context Router (`src/prepare_jev_dataset.py`)
+Best for conversational assistants where short follow-ups (*"sim"*, *"no tamanho M"*, *"sexta às 15h"*) depend on the active context and recent dialogue history.
 
-| Campo | Tipo | Obrigatório | Descrição |
+| Field | Type | Required | Description |
 | :--- | :---: | :---: | :--- |
-| `turn_id` | `string` | Recomendado | Identificador único do turno (útil para auditoria / join com observabilidade). |
-| `session_id` | `string` | **Sim** | Hash da sessão. O split `train/val/test` é feito **por sessão** (zero vazamento de conversa entre treino e teste). |
-| `ts` | `string` (UTC) | Recomendado | Timestamp UTC (`YYYY-MM-DD HH:MM:SS`). Permite aplicar `--cutoff-utc` quando novas classes entraram em produção no meio da janela. |
-| `message` | `string` | **Sim** | Última mensagem enviada pelo usuário. |
-| `current_context` | `string \| null` | **Sim** | Contexto ativo antes da decisão (quando `null`/vazio, assume `"general"`). |
-| `recent_turns` | `array<{role, text}>` | **Sim** | Até os 4 últimos turnos anteriores (`role`: `"customer"` ou `"assistant"`). Pode ser `[]` no 1º turno. |
-| `expected` | `string` | **Sim** | Rótulo de ouro (contexto final correto para aquele turno). |
-| `split` | `"train" \| "val" \| "test"` | Opcional | Split pré-calculado por sessão. Se omitido, o script faz hash determinístico 80/10/10 por `session_id`. |
-| `jev_sample` | `boolean` | Opcional | `true` em linhas de `val`/`test` que tiveram replay contra uma API remota (ex.: JEV/LLM) para comparação cabeça-a-cabeça. |
-| `jev_context` | `string \| null` | Opcional | Classe prevista pela API remota no replay. |
-| `jev_confidence` | `float \| null` | Opcional | Confiança retornada pela API remota (`0.0`–`1.0`). |
-| `jev_margin` | `float \| null` | Opcional | Diferença `top1 - top2` da API remota (`0.0`–`1.0`). |
-| `jev_ms` | `int \| null` | Opcional | Latência medida na chamada remota (ms), usada na simulação de cascata. |
+| `turn_id` | `string` | Recommended | Unique turn identifier (useful for tracing/observability joins). |
+| `session_id` | `string` | **Yes** | Session hash. `train/val/test` splitting is strictly **session-disjoint** (zero conversation leakage). |
+| `ts` | `string` (UTC) | Recommended | UTC timestamp (`YYYY-MM-DD HH:MM:SS`). Enables `--cutoff-utc` when new classes were launched mid-window. |
+| `message` | `string` | **Yes** | Latest customer message. |
+| `current_context` | `string \| null` | **Yes** | Active context prior to routing (`null`/empty defaults to `"general"`). |
+| `recent_turns` | `array<{role, text}>` | **Yes** | Up to the 4 most recent prior turns (`role`: `"customer"` or `"assistant"`). Empty list `[]` on turn 1. |
+| `expected` | `string` | **Yes** | Ground-truth target context for this turn. |
+| `split` | `"train" \| "val" \| "test"` | Optional | Pre-assigned session split. If omitted, deterministically hashed 80/10/10 by `session_id`. |
+| `jev_sample` | `boolean` | Optional | `true` on `val`/`test` rows replayed against a remote decision API for head-to-head comparison. |
+| `jev_context` | `string \| null` | Optional | Context predicted by the remote API replay. |
+| `jev_confidence` | `float \| null` | Optional | Confidence score returned by the remote API (`0.0`–`1.0`). |
+| `jev_margin` | `float \| null` | Optional | Top-1 minus top-2 probability margin (`0.0`–`1.0`). |
+| `jev_ms` | `int \| null` | Optional | Measured remote API latency in ms (used for Cascade latency simulation). |
 
-Exemplo (`raw/turns.jsonl`):
+Example (`raw/turns.jsonl`):
 ```json
 {
   "turn_id": "t_001",
@@ -111,8 +110,8 @@ Exemplo (`raw/turns.jsonl`):
 }
 ```
 
-#### Como o texto multi-turno é serializado (Contrato Único Treino ↔ Produção)
-Tanto `scripts/prepare_jev_dataset.py` quanto `runtime/python/router_format.py` e `runtime/node/src/routerFormat.ts` aplicam **exatamente a mesma máscara de PII** (`<email>`, `<cpf>`, `<tel>`, `<cep>`, `<num>`) e a **mesma serialização com sinal prioritário no início** (para que a truncagem em `max_length=256` nunca corte a última fala):
+#### Deterministic Multi-Turn Serialization (Training ↔ Production Contract)
+`src/prepare_jev_dataset.py`, `runtime/python/router_format.py`, and `runtime/node/src/routerFormat.ts` apply the **exact same idempotent PII mask** (`<email>`, `<cpf>`, `<tel>`, `<cep>`, `<num>`) and put the **highest-priority signal first** so truncation at `max_length=256` never drops the latest message or active context:
 
 ```text
 contexto_atual: duvida_evento_regras
@@ -122,165 +121,100 @@ historico: cliente: qual a diferenca entre o passe pista e o vip? | assistente: 
 
 ---
 
-### 2.3. Suíte de Ouro (`raw/gold_cases.jsonl`)
-Logs reais de produção frequentemente contêm ruído de rótulo (ex.: regras de código que seguram contexto, quedas de API ou versões antigas do roteador). Mantenha uma suíte enxuta (**150–300 casos**) escritos à mão cobrindo regras de fronteira, negações, jargões do domínio e trocas de contexto.
+### 2.3. Hand-Crafted Gold Evaluation Suite (`raw/gold_cases.jsonl`)
+Production logs often contain label noise (hardcoded session locks, legacy routing versions, fallback timeouts). Keep a small, curated suite (**150–300 cases**) covering boundary rules, negation traps, domain jargon, and context switches.
 
-| Campo | Tipo | Obrigatório | Descrição |
+| Field | Type | Required | Description |
 | :--- | :---: | :---: | :--- |
-| `id` | `string` | Sim | Identificador único do caso (ex.: `"pagamento-001"`). |
-| `message` | `string` | Sim | Mensagem de teste do usuário. |
-| `current_context` | `string \| null` | Sim | Contexto prévio (`null` = `"general"`). |
-| `recent_turns` | `array<{role, text}>` | Sim | Histórico curto (`[]` se for 1º turno). |
-| `expected` | `string` | Sim | Rótulo de ouro indiscutível segundo a política atual. |
-| `note` | `string` | Opcional | Regra/armadilha testada pelo caso (útil na análise de erro). |
+| `id` | `string` | Yes | Unique test case ID (e.g., `"transf-001"`). |
+| `message` | `string` | Yes | Test customer message. |
+| `current_context` | `string \| null` | Yes | Prior active context (`null` = `"general"`). |
+| `recent_turns` | `array<{role, text}>` | Yes | Short prior turns (`[]` for turn 1). |
+| `expected` | `string` | Yes | Unambiguous expected context under the latest policy. |
+| `note` | `string` | Optional | Short note describing the rule/edge case tested. |
 
-Exemplo (`raw/gold_cases.jsonl`):
+Example (`raw/gold_cases.jsonl`):
 ```json
-{"id": "transf-001", "current_context": "cancelamento_reembolso", "recent_turns": [], "message": "nao quero cancelar meu ingresso nao, so quero transferir pro nome da minha irma", "expected": "transferencia_titularidade", "note": "armadilha de negacao"}
-{"id": "reagend-002", "current_context": "reagendamento_sessao", "recent_turns": [{"role": "customer", "text": "quero remarcar minha sessao do workshop"}, {"role": "assistant", "text": "Temos vaga quinta as 10h ou sexta as 15h. Qual prefere?"}], "message": "sexta as 15h fica perfeito", "expected": "reagendamento_sessao", "note": "follow-up curto"}
+{"id": "transf-001", "current_context": "cancelamento_reembolso", "recent_turns": [], "message": "nao quero cancelar meu ingresso nao, so quero transferir pro nome da minha irma", "expected": "transferencia_titularidade", "note": "negation trap"}
+{"id": "reagend-002", "current_context": "reagendamento_sessao", "recent_turns": [{"role": "customer", "text": "quero remarcar minha sessao do workshop"}, {"role": "assistant", "text": "Temos vaga quinta as 10h ou sexta as 15h. Qual prefere?"}], "message": "sexta as 15h fica perfeito", "expected": "reagendamento_sessao", "note": "short follow-up"}
 ```
 
-> **Regra de ouro (Zero Leakage):** Nunca use textos de `gold_cases.jsonl`, `val.jsonl` ou `test.jsonl` para gerar dados sintéticos ou treinar o modelo. Bloqueie programaticamente qualquer colisão de texto normalizado entre sintético e splits de avaliação.
+> **Zero-Leakage Rule:** Never copy or reuse messages from `gold_cases.jsonl`, `val.jsonl`, or `test.jsonl` in synthetic data or training sets. `lab_cli.py update` automatically blocks normalized-text collisions against all held-out splits.
 
 ---
 
-### 2.4. Destilação de Playbook em Sintético (Opcional — Alto Impacto em `gold_cases`)
-Se sua API remota atual recebe um prompt/playbook grande com regras de fronteira e jargões raros no tráfego orgânico, você pode gerar **~1.000–2.000 exemplos sintéticos** (2–3% do volume do treino) derivados **exclusivamente** desse playbook e somá-los **apenas ao `train.jsonl`** (mantendo `val`, `test` e `gold_cases` 100% intactos):
-1. Liste cada regra de fronteira e jargão do playbook atual.
-2. Gere variações coloquiais em PT-BR (com e sem acento, prefixos/sufixos naturais, trocas de `current_context` e follow-ups curtos).
-3. Descarte qualquer frase cujo texto normalizado apareça em `val.jsonl`, `test.jsonl` ou `gold_cases.jsonl`.
-4. Se alguma classe real for muito minoritária (< 3% do treino), aplique upsampling leve (ex.: 2x) apenas nos exemplos reais daquela classe no `train.jsonl`.
+### 2.4. Playbook-to-Weights Synthetic Distillation (Optional — Big Boost on `gold_cases`)
+When a remote API relies on a long system prompt with domain jargon and edge-case tie-breakers rarely seen in organic traffic, generate **~1,000–2,000 synthetic examples** (2–3% of train volume) strictly from the playbook and add them **only to `train.jsonl`** (leaving `val`, `test`, and `gold_cases` untouched):
+1. Enumerate every boundary rule, disambiguation trap, and rare jargon cluster in your active playbook.
+2. Generate natural PT-BR colloquial variations (with/without accents, varied `current_context`, short follow-ups).
+3. Programmatically reject any example whose normalized text matches `val.jsonl`, `test.jsonl`, or `gold_cases.jsonl`.
+4. For severely underrepresented classes (< 3% of train), apply gentle 2x real-row upsampling via `--upsample-label <class>:2`.
 
 ---
 
-## 3. Fluxo Completo de Treino, Calibração e Validação
+## 3. End-to-End Training & Retraining Workflow
 
 ```mermaid
 flowchart TD
-    A["Export Bruto Privado<br/>data/real/YYYY-MM-DD_dominio/raw/"] --> B["Step 1: EDA & Higiene<br/>Checar datas de novas classes · picos de template · nulos"]
-    B --> C["Step 2: Preparação & Splits<br/>prepare_jev_dataset.py (ou prepare_data.py)<br/>Valida session_leakage = 0"]
-    C --> D["Step 3: Baseline Linear<br/>train_baseline.py (TF-IDF + LogReg)"]
-    D --> E["Step 4: Fine-Tuning Neural<br/>train_encoder.py (bertimbau-base / mmbert-small)<br/>Melhor checkpoint por val_macro_f1"]
-    E --> F["Step 5: Calibração Estrita no Val<br/>Temperature Scaling (NLL) + Grid de confidence_threshold<br/>Gera decision_meta.json"]
-    F --> G["Step 6: Export ONNX INT8 + Paridade<br/>export_onnx.py (+ --quantize-embeddings p/ mmBERT)<br/>Valida agreement >= 95% · latência CPU · <= 500 MB"]
-    G --> H["Step 7: Avaliação Completa & Cascata<br/>eval_jev_suite.py<br/>test · test_organic · replay remoto · gold_cases"]
-    H --> I{"Aprovado nos critérios?"}
-    I -- "Não (erro concentrado)" --> J["Análise de Erro → Sintético de Playbook<br/>ou Ajuste de Cutoff / Upsampling"]
+    A["Private Raw Export<br/>data/real/YYYY-MM-DD_domain/raw/"] --> B["Step 1: EDA & Hygiene<br/>Check class launch dates · template bursts · nulls"]
+    B --> C["Step 2: Prepare Splits<br/>prepare_jev_dataset.py (or prepare_data.py)<br/>Verify session_leakage = 0"]
+    C --> D["Step 3: Linear Baseline<br/>train_baseline.py (TF-IDF + LogReg)"]
+    D --> E["Step 4: Neural Fine-Tuning<br/>train_encoder.py (bertimbau-base / mmbert-small)<br/>Best checkpoint by val_macro_f1"]
+    E --> F["Step 5: Strict Val Calibration<br/>Temperature Scaling (NLL) + threshold grid<br/>Writes decision_meta.json"]
+    F --> G["Step 6: ONNX INT8 Export & Parity<br/>export_onnx.py (+ --quantize-embeddings for mmBERT)<br/>Verify agreement >= 95% · CPU p50/p95 · <= 500 MB"]
+    G --> H["Step 7: Head-to-Head & Cascade Eval<br/>eval_jev_suite.py<br/>test · test_organic · remote replay · gold_cases"]
+    H --> I{"Meets quality gates?"}
+    I -- "No (clustered errors)" --> J["Error Analysis → Playbook Synthetics<br/>or Cutoff / Upsampling adjustment"]
     J --> E
-    I -- "Sim" --> K["Step 8: Build Docker <= 500 MB<br/>& Teste Interativo no Chat POC"]
+    I -- "Yes" --> K["Step 8: Docker Build <= 500 MB<br/>& Live CPU Chat POC Verification"]
 ```
 
 ---
 
-## 4. Passo a Passo Prático (Comandos Prontos)
+## 4. Practical CLI Walkthrough
 
-Defina uma tag datada para o ciclo atual (tudo fica isolado e git-ignored):
+The fastest way is via the unified CLI (`src/lab_cli.py`):
 
 ```bash
-export RUN_TAG="2026-12-12_meu_dominio"
-export RAW_DIR="data/real/${RUN_TAG}/raw"
-export SPLIT_DIR="data/real/${RUN_TAG}/split"
-export ART_DIR="artifacts/${RUN_TAG}"
-export RES_DIR="results/${RUN_TAG}"
-```
+# 1. Initialize a private dated workspace
+.venv/bin/python src/lab_cli.py init --name my_domain
+# Copy your raw turns.jsonl (and optional gold_cases.jsonl) into data/real/YYYY-MM-DD_my_domain/raw/
 
-### Step 1 — Preparar splits limpos (Multi-Turno)
-```bash
-.venv/bin/python scripts/prepare_jev_dataset.py \
-  --input-dir "${RAW_DIR}" \
-  --out-dir "${SPLIT_DIR}" \
-  --max-prefix-count 300
-# Opcional: adicione --cutoff-utc "YYYY-MM-DD HH:MM:SS" se alguma classe entrou depois,
-# e --backfill-pre-cutoff-labels <classe> para classes estáveis.
-```
-Verifique no `dataset_report.json` impresso:
-- `session_leakage_check`: `train_val = 0`, `train_test = 0`, `val_test = 0`.
-- Contagem mínima razoável por classe em `train`, `val` e `test`.
-
-### Step 2 — Baseline rápido (`tfidf-logreg`)
-```bash
-.venv/bin/python scripts/train_baseline.py \
-  --data-dir "${SPLIT_DIR}" \
-  --out-dir "${ART_DIR}/tfidf-logreg" \
-  --results-dir "${RES_DIR}" \
-  --target-precision 0.95
-```
-
-### Step 3 — Treinar & Exportar `bertimbau-base` (Recomendado)
-```bash
-# Em GPUs GTX 16xx (sem Tensor Cores), passe --no-fp16 (FP32 é ~5x mais rápido!)
-PYTHONUNBUFFERED=1 .venv/bin/python scripts/train_encoder.py \
+# 2. Train end-to-end (auto-enables --no-fp16 on GTX 16xx GPUs!)
+.venv/bin/python src/lab_cli.py train \
+  --run 2026-12-12_my_domain \
+  --mode multiturn \
   --model bertimbau-base \
-  --data-dir "${SPLIT_DIR}" \
-  --artifacts-dir "${ART_DIR}" \
-  --no-fp16 \
-  --epochs 3 \
-  --batch-size 8 \
-  --grad-accum 4 \
-  --lr 3e-5 \
-  --max-length 256 \
-  --target-precision 0.95
+  --epochs 3 --batch-size 8 --grad-accum 4 --max-length 256
 
-PYTHONUNBUFFERED=1 .venv/bin/python scripts/export_onnx.py \
-  --run-name bertimbau-base \
-  --data-dir "${SPLIT_DIR}" \
-  --artifacts-dir "${ART_DIR}" \
-  --results-dir "${RES_DIR}" \
-  --max-parity-samples 500
-```
-
-### Step 4 — (Opcional) Treinar & Exportar `mmbert-small` Compacto (`Gather INT8`)
-```bash
-PYTHONUNBUFFERED=1 .venv/bin/python scripts/train_encoder.py \
+# Optional: also train mmbert-small with Gather INT8 (~135 MB ONNX, 5–14 ms CPU)
+.venv/bin/python src/lab_cli.py train \
+  --run 2026-12-12_my_domain \
+  --mode multiturn \
   --model mmbert-small \
-  --data-dir "${SPLIT_DIR}" \
-  --artifacts-dir "${ART_DIR}" \
-  --no-fp16 \
-  --epochs 3 \
-  --batch-size 8 \
-  --grad-accum 4 \
-  --lr 5e-5 \
-  --max-length 256 \
-  --target-precision 0.95
-
-# --quantize-embeddings encolhe a tabela de 256K tokens de ~416 MB -> ~135 MB!
-PYTHONUNBUFFERED=1 .venv/bin/python scripts/export_onnx.py \
-  --run-name mmbert-small \
-  --data-dir "${SPLIT_DIR}" \
-  --artifacts-dir "${ART_DIR}" \
-  --results-dir "${RES_DIR}" \
   --quantize-embeddings \
-  --max-parity-samples 500
-```
+  --skip-prepare --skip-baseline
 
-### Step 5 — Avaliação Cabeça-a-Cabeça (`test`, `test_organic`, `jev_test`, `gold_cases`)
-```bash
-.venv/bin/python scripts/eval_jev_suite.py \
-  --data-dir "${SPLIT_DIR}" \
-  --artifacts-dir "${ART_DIR}" \
-  --results-dir "${RES_DIR}" \
-  --models tfidf-logreg bertimbau-base mmbert-small
-```
+# 3. Launch the CPU Chat POC in Docker Compose (http://localhost:8000)
+.venv/bin/python src/lab_cli.py serve \
+  --bundle artifacts/2026-12-12_my_domain/bertimbau-base/bundle \
+  --stack py
 
-### Step 6 — Subir Chat POC em CPU com Docker Compose
-```bash
-MODEL_BUNDLE="${ART_DIR}/bertimbau-base/bundle" docker compose up --build -d
-# Abra http://localhost:8000 no navegador!
-# Para testar também em Node/TypeScript (:8080):
-MODEL_BUNDLE="${ART_DIR}/bertimbau-base/bundle" docker compose --profile node up --build -d
+# 4. Data Flywheel update (merges labeled fallbacks + optional playbook synthetics with zero leakage)
+.venv/bin/python src/lab_cli.py update \
+  --base-run 2026-12-12_my_domain \
+  --out-run 2027-01-15_my_domain_v2 \
+  --new-data data/real/2027-01-15_my_domain_v2/raw/fallbacks_labeled.jsonl \
+  --synth data/real/2027-01-15_my_domain_v2/raw/playbook_synth.jsonl \
+  --upsample-label minority_class:2 \
+  --model bertimbau-base
 ```
-
-### Step 7 — Ciclo de Retreino Contínuo (Data Flywheel)
-1. Em produção, colete o JSONL gravado em `FALLBACK_LOG_PATH` (mensagens com baixa confiança/margem).
-2. Rotule uma amostra desses fallbacks (ou valide contra a resposta do fallback remoto/humano).
-3. Crie uma nova pasta datada `data/real/YYYY-MM-DD_meu_dominio/` com os novos turnos + fallbacks rotulados.
-4. Re-execute os Steps 1–6 e compare diretamente com o `results/<data_anterior>/` na mesma suíte fixa `gold_cases.jsonl` antes de promover a imagem Docker.
 
 ---
 
-## 5. Checklist de Privacidade Antes de Qualquer Commit
-Antes de fazer `git commit` ou `git push`:
-- [ ] `git status` não mostra nenhum arquivo de `data/real/`, `artifacts/`, `results/`, `.venv/` ou `node_modules/`.
-- [ ] Nenhum nome de cliente, CNPJ, CPF, e-mail, projeto cloud interno ou caminho local (`/home/...`, `/Users/...`) foi escrito nos scripts ou docs.
-- [ ] `.venv/bin/python -m py_compile scripts/*.py runtime/python/*.py` passa sem erros.
-- [ ] `cd runtime/node && npm run build` passa `tsc` com zero erros.
+## 5. Pre-Commit Privacy Checklist
+Before any `git commit` or `git push`:
+- [ ] `git status` shows zero files from `data/real/`, `artifacts/`, `results/`, `.venv/`, or `node_modules/`.
+- [ ] Zero customer names, PII, internal cloud project IDs, or personal paths (`/home/...`, `/Users/...`) in tracked files.
+- [ ] `.venv/bin/python -m py_compile src/*.py runtime/python/*.py` passes cleanly.
+- [ ] `cd runtime/node && npm run build` passes `tsc` with zero errors.
