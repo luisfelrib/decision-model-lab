@@ -69,7 +69,9 @@ This repository includes repo-local **Agent Skills** under `.agents/skills/` (co
 
 ## Production Architecture (Tier-1 + Fallback + Data Flywheel)
 
-![Tier-1 ONNX INT8 Production Architecture with Fallback and Data Flywheel](docs/assets/architecture-flywheel.svg)
+<p align="center">
+  <img src="docs/assets/architecture-flywheel.svg" width="100%" alt="Tier-1 ONNX INT8 Production Architecture with Fallback and Data Flywheel" />
+</p>
 
 1. **75–90% of incoming messages** are routed deterministically inside your API container in **~5–20 ms on CPU** (zero external network hop, zero token billing).
 2. **Ambiguous or Out-Of-Domain (`OOD`) messages** fall below `confidence_threshold` or `margin_threshold`, return `FALLBACK`, route to a remote API / Tier-2 LLM / human agent, and append to JSONL (`FALLBACK_LOG_PATH`).
@@ -146,7 +148,9 @@ Many teams treat an "LLM" as a monolithic black box, yet modern LLMs are actuall
 
 For **closed-set $K$-class decision routing**, you do **not** need open-ended text generation — you need **fast discriminative comprehension and well-calibrated probabilities**.
 
-![Bidirectional Encoder vs Decoder LLM for Decision Routing](docs/assets/encoder-vs-decoder.svg)
+<p align="center">
+  <img src="docs/assets/encoder-vs-decoder.svg" width="100%" alt="Bidirectional Encoder vs Decoder LLM for Decision Routing" />
+</p>
 
 The 5 engineering pillars that enable a ~110M Encoder to hit ~90%+ accuracy in **5–20 ms on CPU**:
 
