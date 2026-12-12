@@ -97,7 +97,9 @@ def _load_local_denylist() -> list[tuple[str, re.Pattern[str]]]:
 
 
 def check_path(rel_path: str) -> list[str]:
-    norm = rel_path.replace("\\", "/").lstrip("./")
+    norm = rel_path.replace("\\", "/")
+    while norm.startswith("./"):
+        norm = norm[2:]
     errors: list[str] = []
     for prefix in FORBIDDEN_PATH_PREFIXES:
         if norm.startswith(prefix) or f"/{prefix}" in norm:
