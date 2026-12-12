@@ -150,15 +150,17 @@ Para **tomar uma decisão fechada entre $K$ classes** (rotear intenção, triar 
 
 ![Encoder Bidirecional vs LLM Decoder para Modelos de Decisão](docs/assets/encoder-vs-decoder.svg)
 
-Os 4 pilares teóricos que fazem um Encoder de ~110M parâmetros entregar ~90%+ em **5–20 ms na CPU**:
+Os 5 pilares técnicos que fazem um Encoder de ~110M parâmetros entregar ~90%+ em **5–20 ms na CPU**:
 
 1. **Atenção Bidirecional em 1 Único Forward Pass (Encoder vs. Decoder):**
    Num Transformer *decoder-only*, cada token só enxerga os tokens anteriores (*máscara causal*) e a resposta sai em múltiplos passos de geração (*autoregressivo*). Num **Encoder bidirecional** (BERT / ModernBERT), todas as palavras da frase se enxergam simultaneamente (crucial para negações como *"não quero cancelar, só quero transferir"*) e uma cabeça linear projeta a representação final diretamente nos $K$ logits em **uma única passada**.
-2. **Destilação de Prompt em Pesos (Playbook Distillation):**
+2. **Full Fine-Tuning no Tier 1 vs. PEFT / LoRA no Tier 2:**
+   Em encoders compactos (110M–140M parâmetros), fazemos **Full Fine-Tuning** em vez de PEFT/LoRA: o modelo inteiro cabe com folga em 6 GB de VRAM (~3,6 GB de pico em FP32), atualiza 100% dos pesos sem a limitação de rank de um adaptador e exporta um grafo ONNX limpo sem etapa extra de merge. Já **PEFT / QLoRA** brilha quando o modelo cresce (ex.: **Fase 2 com `Qwen3.5-0.8B`** ou decoders maiores), onde treinar todos os pesos em GPUs de entrada ficaria caro ou limitado por VRAM.
+3. **Destilação de Prompt em Pesos (Playbook Distillation):**
    Um roteador baseado em LLM/API precisa reprocessar ~15–20 KB de instruções e critérios a *cada* requisição. Ao destilar essas regras em ~1–2k exemplos sintéticos variados (zero vazamento) durante o fine-tuning, o conhecimento sai do prompt e é **compilado nos pesos neurais** — zerando o overhead de prompt em inferência.
-3. **Calibração por Temperature Scaling + Margin Gating:**
+4. **Calibração por Temperature Scaling + Margin Gating:**
    Redes neurais profundas tendem a ser *overconfident* (dão 99% de softmax mesmo quando erram). Ajustando um único parâmetro escalar $T > 0$ no conjunto de validação (`val`) minimizando a Negative Log-Likelihood — $\hat{p} = \text{softmax}(z / T)$ — preservamos exatamente a acurácia do modelo enquanto transformamos a saída em **probabilidade confiável** (ECE `0,009–0,025`). Somando `confidence >= threshold` e `margin = p1 - p2 >= 0,15`, o sistema sabe exatamente quando decidir localmente e quando delegar ao `FALLBACK`.
-4. **Quantização Dinâmica INT8 (`MatMul`/`Gemm` + `Gather`):**
+5. **Quantização Dinâmica INT8 (`MatMul`/`Gemm` + `Gather`):**
    Converter matrizes de peso de `FP32` (4 bytes) para `INT8` (1 byte) reduz ~3–4x o consumo de RAM/disco e acelera a multiplicação de matrizes em instruções vetoriais de CPU (AVX2/VNNI) com perda mínima (`97–99%` de concordância). Em encoders de vocabulário gigante (como o `mmbert-small` de 256K tokens), quantizar também a tabela de embeddings (`Gather INT8` via `--quantize-embeddings`) encolhe o arquivo ONNX de `416 MB → 135 MB` mantendo `99,1%` de concordância.
 
 ---
@@ -214,3 +216,4 @@ flowchart LR
 - **EuroBERT:** Boizard et al. (2025), *EuroBERT: Scaling Multilingual Encoders for European Languages* — [arXiv:2503.05500](https://arxiv.org/abs/2503.05500)
 - **Calibração & Temperature Scaling:** Guo, Pleiss, Sun & Weinberger (2017), *On Calibration of Modern Neural Networks*, ICML 2017 — [arXiv:1706.04599](https://arxiv.org/abs/1706.04599)
 - **Knowledge Distillation:** Hinton, Vinyals & Dean (2015), *Distilling the Knowledge in a Neural Network* — [arXiv:1503.02531](https://arxiv.org/abs/1503.02531)
+- **PEFT / LoRA (Fase 2 — Tier 2 Decoder):** Hu et al. (2022), *LoRA: Low-Rank Adaptation of Large Language Models*, ICLR 2022 — [arXiv:2106.09685](https://arxiv.org/abs/2106.09685)
