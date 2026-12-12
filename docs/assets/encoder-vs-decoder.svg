@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 540" width="980" height="540" role="img" aria-label="Encoder Bidirecional vs LLM Decoder para Modelos de Decisão">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="encGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f2942"/>
+      <stop offset="100%" stop-color="#0d1f35"/>
+    </linearGradient>
+    <linearGradient id="decGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2a1623"/>
+      <stop offset="100%" stop-color="#1d1421"/>
+    </linearGradient>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrowRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <style>
+      .title { font: 700 20px ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; fill: #f8fafc; }
+      .subtitle { font: 400 13px ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; fill: #94a3b8; }
+      .card-title { font: 700 15px ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .badge { font: 700 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .label { font: 600 12px ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; fill: #e2e8f0; }
+      .small { font: 400 11.5px ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; fill: #94a3b8; }
+      .mono { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect x="0" y="0" width="980" height="540" rx="16" fill="url(#bgGrad)" stroke="#1e293b" stroke-width="2"/>
+
+  <!-- Header -->
+  <text x="32" y="40" class="title">Por que um Encoder de 110M vence um LLM Decoder para Decisão?</text>
+  <text x="32" y="61" class="subtitle">LLMs combinam várias técnicas para gerar texto livre; roteamento de K classes é compreensão discriminativa em 1 único passo.</text>
+
+  <!-- LEFT PANEL: DECODER / LLM -->
+  <rect x="30" y="82" width="445" height="352" rx="14" fill="url(#decGrad)" stroke="#9f1239" stroke-width="1.5"/>
+  <text x="50" y="110" class="card-title" fill="#fda4af">LLM Decoder-Only (GPT / Gemini / Llama)</text>
+  <rect x="336" y="93" width="122" height="22" rx="11" fill="#4c0519" stroke="#f43f5e" stroke-width="1"/>
+  <text x="397" y="108" text-anchor="middle" class="badge" fill="#fda4af">AUTOREGRESSIVO</text>
+
+  <!-- Input box Decoder -->
+  <rect x="50" y="128" width="405" height="44" rx="8" fill="#1e1b2e" stroke="#475569"/>
+  <text x="64" y="147" class="label">Entrada a CADA requisição:</text>
+  <text x="64" y="163" class="small">Prompt com ~17 KB de regras + exemplos + histórico + mensagem</text>
+
+  <line x1="252" y1="172" x2="252" y2="196" stroke="#fb7185" stroke-width="1.8" marker-end="url(#arrowRose)"/>
+
+  <!-- Causal Attention Box -->
+  <rect x="50" y="200" width="405" height="96" rx="8" fill="#1e1b2e" stroke="#f43f5e" stroke-dasharray="4 3"/>
+  <text x="64" y="220" class="label" fill="#fda4af">Atenção Causal (só olha para trás) + Geração Token-a-Token</text>
+  <!-- Tokens -->
+  <rect x="66" y="232" width="62" height="24" rx="5" fill="#312e81"/><text x="97" y="248" text-anchor="middle" class="mono" fill="#e0e7ff">não</text>
+  <rect x="140" y="232" width="62" height="24" rx="5" fill="#312e81"/><text x="171" y="248" text-anchor="middle" class="mono" fill="#e0e7ff">quero</text>
+  <rect x="214" y="232" width="76" height="24" rx="5" fill="#312e81"/><text x="252" y="248" text-anchor="middle" class="mono" fill="#e0e7ff">cancelar</text>
+  <rect x="302" y="232" width="66" height="24" rx="5" fill="#312e81"/><text x="335" y="248" text-anchor="middle" class="mono" fill="#e0e7ff">quero</text>
+  <rect x="380" y="232" width="62" height="24" rx="5" fill="#312e81"/><text x="411" y="248" text-anchor="middle" class="mono" fill="#e0e7ff">trocar</text>
+  <!-- Unidirectional arrows -->
+  <line x1="128" y1="244" x2="138" y2="244" stroke="#fb7185" stroke-width="1.5" marker-end="url(#arrowRose)"/>
+  <line x1="202" y1="244" x2="212" y2="244" stroke="#fb7185" stroke-width="1.5" marker-end="url(#arrowRose)"/>
+  <line x1="290" y1="244" x2="300" y2="244" stroke="#fb7185" stroke-width="1.5" marker-end="url(#arrowRose)"/>
+  <line x1="368" y1="244" x2="378" y2="244" stroke="#fb7185" stroke-width="1.5" marker-end="url(#arrowRose)"/>
+  <text x="64" y="280" class="small">Loop de decoding: gera {"{"} "intent": "..." {"}"} 1 token por passo (KV-cache)</text>
+
+  <line x1="252" y1="296" x2="252" y2="320" stroke="#fb7185" stroke-width="1.8" marker-end="url(#arrowRose)"/>
+
+  <!-- Output stats Decoder -->
+  <rect x="50" y="324" width="405" height="94" rx="8" fill="#18121e" stroke="#881337"/>
+  <text x="64" y="346" class="label" fill="#fda4af">Custo operacional em produção:</text>
+  <text x="64" y="366" class="small">• Latência típica: <tspan fill="#fda4af" font-weight="700">195 – 1.500 ms</tspan> (rede + prefill + decoding)</text>
+  <text x="64" y="384" class="small">• Custo variável por token/chamada + risco de timeout/outage</text>
+  <text x="64" y="402" class="small">• Requer GPU pesada (ou API externa) e validação de JSON</text>
+
+  <!-- RIGHT PANEL: ENCODER + CLASSIFIER HEAD -->
+  <rect x="505" y="82" width="445" height="352" rx="14" fill="url(#encGrad)" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="525" y="110" class="card-title" fill="#7dd3fc">Encoder Bidirecional (BERTimbau / mmBERT)</text>
+  <rect x="822" y="93" width="112" height="22" rx="11" fill="#082f49" stroke="#38bdf8" stroke-width="1"/>
+  <text x="878" y="108" text-anchor="middle" class="badge" fill="#7dd3fc">1 FORWARD PASS</text>
+
+  <!-- Input box Encoder -->
+  <rect x="525" y="128" width="405" height="44" rx="8" fill="#0f172a" stroke="#334155"/>
+  <text x="539" y="147" class="label">Entrada enxuta (regras já destiladas nos pesos!):</text>
+  <text x="539" y="163" class="small">contexto_atual + mensagem + até 4 turnos curtos (~60–200 tokens)</text>
+
+  <line x1="727" y1="172" x2="727" y2="196" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
+
+  <!-- Bidirectional Attention Box -->
+  <rect x="525" y="200" width="405" height="96" rx="8" fill="#0f172a" stroke="#38bdf8"/>
+  <text x="539" y="220" class="label" fill="#7dd3fc">Atenção Bidirecional Total (todos os tokens se veem juntos)</text>
+  <!-- Tokens -->
+  <rect x="541" y="232" width="62" height="24" rx="5" fill="#0369a1"/><text x="572" y="248" text-anchor="middle" class="mono" fill="#f0f9ff">não</text>
+  <rect x="615" y="232" width="62" height="24" rx="5" fill="#0369a1"/><text x="646" y="248" text-anchor="middle" class="mono" fill="#f0f9ff">quero</text>
+  <rect x="689" y="232" width="76" height="24" rx="5" fill="#0369a1"/><text x="727" y="248" text-anchor="middle" class="mono" fill="#f0f9ff">cancelar</text>
+  <rect x="777" y="232" width="66" height="24" rx="5" fill="#0369a1"/><text x="810" y="248" text-anchor="middle" class="mono" fill="#f0f9ff">quero</text>
+  <rect x="855" y="232" width="62" height="24" rx="5" fill="#0369a1"/><text x="886" y="248" text-anchor="middle" class="mono" fill="#f0f9ff">trocar</text>
+  <!-- Bidirectional arcs -->
+  <path d="M 572 260 Q 727 282 886 260" fill="none" stroke="#38bdf8" stroke-width="1.4"/>
+  <path d="M 646 260 Q 727 274 810 260" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.8"/>
+  <path d="M 572 260 Q 650 272 727 260" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.8"/>
+  <text x="539" y="286" class="small">Cabeça Linear (K logits) → Temperature Scaling (z / T) → Softmax calibrado</text>
+
+  <line x1="727" y1="296" x2="727" y2="320" stroke="#34d399" stroke-width="1.8" marker-end="url(#arrowGreen)"/>
+
+  <!-- Output stats Encoder -->
+  <rect x="525" y="324" width="405" height="94" rx="8" fill="#0b1f1c" stroke="#059669"/>
+  <text x="539" y="346" class="label" fill="#6ee7b7">Eficiência em produção (ONNX INT8 local):</text>
+  <text x="539" y="366" class="small">• Latência real em CPU: <tspan fill="#6ee7b7" font-weight="700">5 – 20 ms</tspan> (zero GPU, zero PyTorch)</text>
+  <text x="539" y="384" class="small">• Bundle <tspan fill="#6ee7b7" font-weight="700">135 – 172 MB</tspan> → Docker final <tspan fill="#6ee7b7" font-weight="700">454 – 484 MB</tspan></text>
+  <text x="539" y="402" class="small">• Probabilidade real calibrada (ECE 0,009–0,025) + <tspan fill="#fbbf24" font-weight="700">FALLBACK</tspan> seguro</text>
+
+  <!-- BOTTOM CALLOUT: CASCADE -->
+  <rect x="30" y="450" width="920" height="68" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+  <rect x="46" y="468" width="150" height="32" rx="8" fill="#064e3b" stroke="#10b981"/>
+  <text x="121" y="489" text-anchor="middle" class="badge" fill="#6ee7b7">NA PRÁTICA: CASCATA</text>
+  <text x="214" y="479" class="label">Use os dois juntos: <tspan fill="#7dd3fc">Encoder INT8 (Tier 1)</tspan> resolve 75–90% localmente em ~10 ms e aciona o <tspan fill="#fda4af">LLM / API (Tier 2)</tspan> só nos 10–25% duvidosos.</text>
+  <text x="214" y="499" class="small">Resultado medido: latência média 3–4x menor, corte de 67–87% nas chamadas remotas e acurácia igual ou superior à API isolada.</text>
+</svg>
