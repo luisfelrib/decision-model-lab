@@ -222,3 +222,9 @@ flowchart LR
 - **Calibration & Temperature Scaling:** Guo, Pleiss, Sun & Weinberger (2017), *On Calibration of Modern Neural Networks*, ICML 2017 — [arXiv:1706.04599](https://arxiv.org/abs/1706.04599)
 - **Knowledge Distillation:** Hinton, Vinyals & Dean (2015), *Distilling the Knowledge in a Neural Network* — [arXiv:1503.02531](https://arxiv.org/abs/1503.02531)
 - **PEFT / LoRA (Phase 2 — Tier-2 Decoder):** Hu et al. (2022), *LoRA: Low-Rank Adaptation of Large Language Models*, ICLR 2022 — [arXiv:2106.09685](https://arxiv.org/abs/2106.09685)
+
+---
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
