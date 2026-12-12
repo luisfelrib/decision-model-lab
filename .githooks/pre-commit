@@ -12,17 +12,16 @@ fi
 # 1. Deterministic privacy, forbidden-path, binary-weight, size, and local denylist gate
 "$PYTHON_BIN" src/git_guard.py --staged
 
-# 2. Fast syntax check on staged Python files
-STAGED_PY="$(git diff --cached --name-only --diff-filter=ACMR -- '*.py' || true)"
-if [[ -n "$STAGED_PY" ]]; then
+# 2. Fast syntax check on staged Python files (NUL-delimited for accented/spaced filenames)
+if git diff --cached --name-only -z --diff-filter=ACMR -- '*.py' | grep -qz .; then
   echo "[pre-commit] Checking Python syntax..."
-  # shellcheck disable=SC2086
-  "$PYTHON_BIN" -m py_compile $STAGED_PY
+  git diff --cached --name-only -z --diff-filter=ACMR -- '*.py' | xargs -0 "$PYTHON_BIN" -m py_compile
 fi
 
 # 3. Fast TypeScript strict build when any runtime/node/src/*.ts file is staged
-STAGED_TS="$(git diff --cached --name-only --diff-filter=ACMR -- 'runtime/node/src/*.ts' || true)"
-if [[ -n "$STAGED_TS" && -d runtime/node/node_modules ]]; then
-  echo "[pre-commit] Checking TypeScript build..."
-  (cd runtime/node && npm run build >/dev/null)
+if git diff --cached --name-only -z --diff-filter=ACMR -- 'runtime/node/src/*.ts' | grep -qz .; then
+  if [[ -d runtime/node/node_modules ]]; then
+    echo "[pre-commit] Checking TypeScript build..."
+    (cd runtime/node && npm run build >/dev/null)
+  fi
 fi

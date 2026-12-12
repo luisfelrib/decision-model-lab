@@ -49,9 +49,9 @@ setup:
 	$(MAKE) install-hooks
 
 install-hooks:
-	chmod +x .githooks/pre-commit .githooks/pre-push
+	chmod +x .githooks/pre-commit .githooks/commit-msg .githooks/pre-push
 	git config core.hooksPath .githooks
-	@echo "[hooks] Activated .githooks/pre-commit and .githooks/pre-push"
+	@echo "[hooks] Activated .githooks/pre-commit, .githooks/commit-msg, and .githooks/pre-push"
 
 guard:
 	$(PY) src/git_guard.py --head

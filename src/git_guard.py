@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic privacy, path, and size guard for Git pre-commit and pre-push hooks.
+"""Deterministic privacy, path, commit-message, and size guard for Git hooks & CI.
 
 Prevents accidental commits or pushes of:
   1. Private local directories (data/real/, artifacts/, results/, .venv/, node_modules/)
@@ -7,9 +7,11 @@ Prevents accidental commits or pushes of:
   2. Binary model weights and secrets (*.onnx, *.safetensors, *.pt, *.pkl, .env, *.pem, *.key).
   3. Oversized files (> 2 MB by default, configurable via GUARD_MAX_FILE_BYTES).
   4. Universal leak patterns (personal paths /home/<user>/, API keys, raw CPFs).
-  5. Optional local git-ignored `.private-denylist` (one case-insensitive regex per line)
-     so private client/project/brand names can be hard-blocked locally without ever
-     writing those names into the public repository.
+  5. Commit messages and author metadata (via --commit-msg and --commits).
+  6. Optional local git-ignored `.private-denylist` (one rule per line):
+       - `literal:myterm` auto-expands to match substrings & spaced/dotted obfuscations
+         (e.g. `myterm`, `myterm_data`, `m y t e r m`, `m.y.t.e.r.m`).
+       - Any other non-comment line is compiled as a case-insensitive regex.
 """
 
 from __future__ import annotations
@@ -72,15 +74,31 @@ SKIP_CONTENT_PATHS = {
 }
 
 
-def _git(*args: str) -> str:
+def _git_bytes(*args: str) -> bytes:
     res = subprocess.run(
-        ["git", *args],
+        ["git", "-c", "core.quotePath=false", *args],
         cwd=REPO_ROOT,
         capture_output=True,
-        text=True,
         check=True,
     )
     return res.stdout
+
+
+def _git_text(*args: str) -> str:
+    return _git_bytes(*args).decode("utf-8", errors="replace")
+
+
+def _split_nul_paths(raw: bytes) -> list[str]:
+    return [chunk.decode("utf-8", errors="surrogateescape") for chunk in raw.split(b"\0") if chunk]
+
+
+def _compile_literal_rule(term: str) -> re.Pattern[str]:
+    """Build a case-insensitive regex matching direct substrings & separator-obfuscated variants."""
+    chars = [re.escape(ch) for ch in re.sub(r"[\s._-]+", "", term)]
+    if not chars:
+        return re.compile(r"(?!)")
+    sep = r"[\s._-]*"
+    return re.compile(sep.join(chars), re.IGNORECASE)
 
 
 def _load_local_denylist() -> list[tuple[str, re.Pattern[str]]]:
@@ -92,11 +110,16 @@ def _load_local_denylist() -> list[tuple[str, re.Pattern[str]]]:
         entry = raw.strip()
         if not entry or entry.startswith("#"):
             continue
-        patterns.append((f"private-denylist:L{line_no}", re.compile(entry, re.IGNORECASE)))
+        if entry.lower().startswith("literal:"):
+            term = entry[len("literal:") :].strip()
+            if term:
+                patterns.append((f"private-denylist:L{line_no}", _compile_literal_rule(term)))
+        else:
+            patterns.append((f"private-denylist:L{line_no}", re.compile(entry, re.IGNORECASE)))
     return patterns
 
 
-def check_path(rel_path: str) -> list[str]:
+def check_path(rel_path: str, local_patterns: list[tuple[str, re.Pattern[str]]] | None = None) -> list[str]:
     norm = rel_path.replace("\\", "/")
     while norm.startswith("./"):
         norm = norm[2:]
@@ -110,6 +133,25 @@ def check_path(rel_path: str) -> list[str]:
     for ext in FORBIDDEN_EXTENSIONS:
         if norm.lower().endswith(ext):
             errors.append(f"[FORBIDDEN BINARY/KEY] '{norm}' has blocked extension '{ext}'")
+    for label, pat in local_patterns or []:
+        if pat.search(norm):
+            errors.append(f"[PATH BLOCK:{label}] '{norm}' matched local .private-denylist")
+    return errors
+
+
+def check_text_lines(
+    source_label: str,
+    text: str,
+    local_patterns: list[tuple[str, re.Pattern[str]]],
+) -> list[str]:
+    errors: list[str] = []
+    for line_no, line in enumerate(text.splitlines(), start=1):
+        for label, pat in UNIVERSAL_PATTERNS:
+            if pat.search(line):
+                errors.append(f"[CONTENT BLOCK:{label}] {source_label}:{line_no}")
+        for label, pat in local_patterns:
+            if pat.search(line):
+                errors.append(f"[CONTENT BLOCK:{label}] {source_label}:{line_no} (matched local .private-denylist)")
     return errors
 
 
@@ -118,54 +160,57 @@ def check_content(
     raw_bytes: bytes,
     local_patterns: list[tuple[str, re.Pattern[str]]],
 ) -> list[str]:
-    errors: list[str] = []
     if len(raw_bytes) > MAX_FILE_BYTES:
         mb = len(raw_bytes) / (1024 * 1024)
-        errors.append(f"[OVERSIZED FILE] '{rel_path}' is {mb:.2f} MB (limit {MAX_FILE_BYTES / (1024 * 1024):.1f} MB)")
-        return errors
+        return [f"[OVERSIZED FILE] '{rel_path}' is {mb:.2f} MB (limit {MAX_FILE_BYTES / (1024 * 1024):.1f} MB)"]
 
     if rel_path in SKIP_CONTENT_PATHS:
-        return errors
+        return []
 
     try:
         text = raw_bytes.decode("utf-8")
     except UnicodeDecodeError:
-        return errors  # Binary assets (e.g. PNG) already checked by extension & size
+        return []
 
-    for line_no, line in enumerate(text.splitlines(), start=1):
-        for label, pat in UNIVERSAL_PATTERNS:
-            if pat.search(line):
-                errors.append(f"[CONTENT BLOCK:{label}] {rel_path}:{line_no}")
-        for label, pat in local_patterns:
-            if pat.search(line):
-                errors.append(f"[CONTENT BLOCK:{label}] {rel_path}:{line_no} (matched local .private-denylist)")
-    return errors
+    return check_text_lines(rel_path, text, local_patterns)
 
 
 def _git_blob_bytes(spec: str) -> bytes:
-    res = subprocess.run(["git", "cat-file", "-p", spec], cwd=REPO_ROOT, capture_output=True, check=True)
-    return res.stdout
+    return _git_bytes("cat-file", "-p", spec)
 
 
 def scan_staged(local_patterns: list[tuple[str, re.Pattern[str]]]) -> list[str]:
-    out = _git("diff", "--cached", "--name-only", "--diff-filter=ACMR")
-    files = [line.strip() for line in out.splitlines() if line.strip()]
+    raw = _git_bytes("diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR")
+    files = _split_nul_paths(raw)
     errors: list[str] = []
     for rel_path in files:
-        errors.extend(check_path(rel_path))
+        errors.extend(check_path(rel_path, local_patterns))
         blob = _git_blob_bytes(f":{rel_path}")
         errors.extend(check_content(rel_path, blob, local_patterns))
     return errors
 
 
+def scan_commit_msg_file(msg_file: Path, local_patterns: list[tuple[str, re.Pattern[str]]]) -> list[str]:
+    raw = msg_file.read_text(encoding="utf-8", errors="replace")
+    # Ignore Git comment lines starting with '#'
+    cleaned = "\n".join(line for line in raw.splitlines() if not line.startswith("#"))
+    return check_text_lines("commit-msg", cleaned, local_patterns)
+
+
 def scan_commits(rev_range: str, local_patterns: list[tuple[str, re.Pattern[str]]]) -> list[str]:
-    commits = [c.strip() for c in _git("rev-list", rev_range).splitlines() if c.strip()]
+    commits = [c.strip() for c in _git_text("rev-list", rev_range).splitlines() if c.strip()]
     errors: list[str] = []
     for sha in commits:
-        out = _git("diff-tree", "--no-commit-id", "--name-only", "-r", "--diff-filter=ACMR", sha)
-        files = [line.strip() for line in out.splitlines() if line.strip()]
+        # 1. Check commit message + author metadata
+        meta_text = _git_text("show", "-s", "--format=%B%nauthor:%an <%ae>", sha)
+        for err in check_text_lines(f"commit {sha[:8]} metadata", meta_text, local_patterns):
+            errors.append(err)
+
+        # 2. Check all added/modified files (NUL-delimited for full Unicode/accent support)
+        raw = _git_bytes("diff-tree", "--no-commit-id", "--name-only", "-r", "-z", "--diff-filter=ACMR", sha)
+        files = _split_nul_paths(raw)
         for rel_path in files:
-            for err in check_path(rel_path):
+            for err in check_path(rel_path, local_patterns):
                 errors.append(f"commit {sha[:8]}: {err}")
             blob = _git_blob_bytes(f"{sha}:{rel_path}")
             for err in check_content(rel_path, blob, local_patterns):
@@ -174,30 +219,38 @@ def scan_commits(rev_range: str, local_patterns: list[tuple[str, re.Pattern[str]
 
 
 def scan_head(local_patterns: list[tuple[str, re.Pattern[str]]]) -> list[str]:
-    files = [line.strip() for line in _git("ls-tree", "-r", "--name-only", "HEAD").splitlines() if line.strip()]
+    raw = _git_bytes("ls-tree", "-r", "--name-only", "-z", "HEAD")
+    files = _split_nul_paths(raw)
     errors: list[str] = []
     for rel_path in files:
-        errors.extend(check_path(rel_path))
+        errors.extend(check_path(rel_path, local_patterns))
         blob = _git_blob_bytes(f"HEAD:{rel_path}")
         errors.extend(check_content(rel_path, blob, local_patterns))
     return errors
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Deterministic privacy and path guard for Git hooks")
+    parser = argparse.ArgumentParser(description="Deterministic privacy, commit-msg, and path guard for Git hooks & CI")
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--staged", action="store_true", help="Check staged index (pre-commit)")
-    group.add_argument("--commits", metavar="REV_RANGE", help="Check commit range (pre-push)")
+    group.add_argument("--commit-msg", type=Path, metavar="MSG_FILE", help="Check commit message file (commit-msg)")
+    group.add_argument("--commits", metavar="REV_RANGE", help="Check commit range files + metadata (pre-push / CI)")
     group.add_argument("--head", action="store_true", help="Audit all tracked files in HEAD")
     args = parser.parse_args()
 
     local_patterns = _load_local_denylist()
     if args.staged:
         errors = scan_staged(local_patterns)
+        scope = "staged index"
+    elif args.commit_msg:
+        errors = scan_commit_msg_file(args.commit_msg, local_patterns)
+        scope = "commit-msg"
     elif args.commits:
         errors = scan_commits(args.commits, local_patterns)
+        scope = f"commits {args.commits}"
     else:
         errors = scan_head(local_patterns)
+        scope = "HEAD"
 
     if errors:
         print("\n[git-guard] BLOCKED! Privacy/hygiene violations detected:\n", file=sys.stderr)
@@ -211,7 +264,6 @@ def main() -> None:
         )
         sys.exit(1)
 
-    scope = "staged index" if args.staged else (f"commits {args.commits}" if args.commits else "HEAD")
     extra = f" (+{len(local_patterns)} local denylist rules)" if local_patterns else ""
     print(f"[git-guard] OK ({scope}{extra}).")
 

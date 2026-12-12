@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(git *--no-verify*)",
+      "Bash(git * -n *)",
+      "Bash(git *add*-f*)",
+      "Bash(git *add*--force*)",
+      "Bash(git *core.hooksPath*)",
+      "Bash(git *hooksPath*)",
+      "Edit(.gitignore)",
+      "Write(.gitignore)",
+      "Edit(.githooks/*)",
+      "Write(.githooks/*)",
+      "Edit(src/git_guard.py)",
+      "Write(src/git_guard.py)",
+      "Edit(.private-denylist)",
+      "Write(.private-denylist)",
+      "Edit(.claude/settings.json)",
+      "Write(.claude/settings.json)",
+      "Edit(.github/workflows/privacy-guard.yml)",
+      "Write(.github/workflows/privacy-guard.yml)"
+    ]
+  }
+}

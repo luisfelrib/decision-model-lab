@@ -1,0 +1,57 @@
+name: Privacy Guard & Build Check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository (full history for commit scan)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Load optional private denylist secret
+        env:
+          PRIVATE_DENYLIST: ${{ secrets.PRIVATE_DENYLIST }}
+        run: |
+          if [[ -n "$PRIVATE_DENYLIST" ]]; then
+            printf '%s\n' "$PRIVATE_DENYLIST" > .private-denylist
+            chmod 600 .private-denylist
+          fi
+
+      - name: Run git_guard on HEAD and pushed commit history
+        run: |
+          python3 src/git_guard.py --head
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            python3 src/git_guard.py --commits "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+          elif [[ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" && -n "${{ github.event.before }}" ]]; then
+            python3 src/git_guard.py --commits "${{ github.event.before }}..${{ github.sha }}"
+          else
+            python3 src/git_guard.py --commits "${{ github.sha }}"
+          fi
+
+      - name: Remove temporary denylist
+        if: always()
+        run: rm -f .private-denylist
+
+      - name: Python syntax check
+        run: python3 -m py_compile src/*.py runtime/python/*.py
+
+      - name: Set up Node 22 & TypeScript check
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: runtime/node/package-lock.json
+
+      - name: TypeScript strict build
+        working-directory: runtime/node
+        run: npm ci && npm run build
