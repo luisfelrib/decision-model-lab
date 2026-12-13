@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import time
 from pathlib import Path
@@ -20,6 +21,7 @@ from typing import Any
 
 import numpy as np
 import onnxruntime as ort
+import psutil
 import torch
 from onnxruntime.quantization import QuantType, quantize_dynamic
 from sklearn.metrics import f1_score
@@ -153,7 +155,12 @@ def main() -> None:
     parser.add_argument(
         "--quantize-embeddings",
         action="store_true",
-        help="Also quantize Gather (embedding tables) to INT8 — shrinks large-vocab encoders like mmBERT ~3x",
+        help="Also quantize Gather (embedding tables) — shrinks large-vocab models ~3x",
+    )
+    parser.add_argument(
+        "--quantize-int4",
+        action="store_true",
+        help="Use 4-bit weight-only MatMulNBits quantization (for Phase 2 Decision LLMs like Qwen3-0.6B)",
     )
     args = parser.parse_args()
 
@@ -167,8 +174,14 @@ def main() -> None:
     decision_meta = json.loads((run_dir / "decision_meta.json").read_text(encoding="utf-8"))
     eval_report = json.loads((run_dir / "eval_report.json").read_text(encoding="utf-8"))
 
-    fp32_path = run_dir / "model_fp32.onnx"
-    int8_path = bundle_dir / "model_int8.onnx"
+    # Use a dedicated subfolder for FP32 ONNX so >2GB models store external data cleanly
+    fp32_dir = run_dir / "fp32_onnx"
+    if fp32_dir.exists():
+        shutil.rmtree(fp32_dir)
+    fp32_dir.mkdir(parents=True, exist_ok=True)
+    fp32_path = fp32_dir / "model_fp32.onnx"
+    quant_filename = "model_int4.onnx" if args.quantize_int4 else "model_int8.onnx"
+    int8_path = bundle_dir / quant_filename
 
     print(f"[{args.run_name}] Exporting FP32 ONNX -> {fp32_path}")
     export_fp32_onnx(
@@ -178,15 +191,42 @@ def main() -> None:
         attn_implementation=str(train_meta.get("attn_implementation", "eager")),
     )
 
-    op_types = ["MatMul", "Gemm", "Gather"] if args.quantize_embeddings else ["MatMul", "Gemm"]
-    print(f"[{args.run_name}] Quantizing ONNX Dynamic INT8 ({'+'.join(op_types)}) -> {int8_path}")
-    quantize_dynamic(
-        model_input=str(fp32_path),
-        model_output=str(int8_path),
-        weight_type=QuantType.QUInt8,
-        op_types_to_quantize=op_types,
-        extra_options={"MatMulConstBOnly": True},
-    )
+    if args.quantize_int4:
+        from onnxruntime.quantization.matmul_nbits_quantizer import MatMulNBitsQuantizer
+
+        # Quantize MatMul to 4-bit (stays opset 17 valid!) and optionally Gather embeddings to INT8
+        print(f"[{args.run_name}] Quantizing ONNX INT4 MatMulNBits (MatMul) -> {int8_path}")
+        quant = MatMulNBitsQuantizer(
+            model=str(fp32_path),
+            bits=4,
+            block_size=128,
+            is_symmetric=True,
+            op_types_to_quantize=("MatMul",),
+        )
+        quant.process()
+        if args.quantize_embeddings:
+            tmp_m4 = fp32_dir / "model_m4_tmp.onnx"
+            quant.model.save_model_to_file(str(tmp_m4), use_external_data_format=False)
+            print(f"[{args.run_name}] Quantizing Gather embeddings to INT8 -> {int8_path}")
+            quantize_dynamic(
+                model_input=str(tmp_m4),
+                model_output=str(int8_path),
+                weight_type=QuantType.QUInt8,
+                op_types_to_quantize=["Gather"],
+            )
+            tmp_m4.unlink(missing_ok=True)
+        else:
+            quant.model.save_model_to_file(str(int8_path), use_external_data_format=False)
+    else:
+        op_types = ["MatMul", "Gemm", "Gather"] if args.quantize_embeddings else ["MatMul", "Gemm"]
+        print(f"[{args.run_name}] Quantizing ONNX Dynamic INT8 ({'+'.join(op_types)}) -> {int8_path}")
+        quantize_dynamic(
+            model_input=str(fp32_path),
+            model_output=str(int8_path),
+            weight_type=QuantType.QUInt8,
+            op_types_to_quantize=op_types,
+            extra_options={"MatMulConstBOnly": True},
+        )
 
     # Copy tokenizer.json and decision_meta.json into production bundle
     tok_src = ckpt_dir / "tokenizer.json"
@@ -219,9 +259,14 @@ def main() -> None:
 
     sess_fp32 = ort.InferenceSession(str(fp32_path), sess_options=sess_opts, providers=["CPUExecutionProvider"])
     fp32_logits, fp32_lat = run_ort_inference(sess_fp32, tok, test_texts, max_length)
+    del sess_fp32
 
+    proc = psutil.Process(os.getpid())
+    rss_before_mb = proc.memory_info().rss / (1024 * 1024)
     sess_int8 = ort.InferenceSession(str(int8_path), sess_options=sess_opts, providers=["CPUExecutionProvider"])
     int8_logits, int8_lat = run_ort_inference(sess_int8, tok, test_texts, max_length)
+    rss_after_mb = proc.memory_info().rss / (1024 * 1024)
+    onnx_rss_delta_mb = max(0.0, rss_after_mb - rss_before_mb)
 
     fp32_preds = np.argmax(fp32_logits, axis=-1)
     int8_preds = np.argmax(int8_logits, axis=-1)
@@ -230,17 +275,19 @@ def main() -> None:
     int8_f1 = float(f1_score(test_y, int8_preds, average="macro", zero_division=0))
     max_abs_diff = float(np.max(np.abs(fp32_logits - int8_logits)))
 
-    fp32_size_mb = fp32_path.stat().st_size / (1024 * 1024)
+    fp32_size_mb = dir_size_mb(fp32_dir)
     bundle_size_mb = dir_size_mb(bundle_dir)
 
     summary = {
         "run_name": args.run_name,
         "model_id": train_meta["hf_id"],
         "family": train_meta.get("family", "encoder"),
+        "quant_mode": "int4" if args.quantize_int4 else "int8",
         "train_seconds": train_meta["train_seconds"],
         "peak_vram_mb": train_meta["peak_vram_mb"],
         "fp32_onnx_mb": round(fp32_size_mb, 2),
         "bundle_size_mb": round(bundle_size_mb, 2),
+        "onnx_cpu_rss_delta_mb": round(onnx_rss_delta_mb, 1),
         "fits_500mb_budget": bundle_size_mb <= 500.0,
         "cpu_latency_ms": {
             "p50": round(float(np.percentile(int8_lat, 50)), 2),

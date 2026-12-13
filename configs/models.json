@@ -37,11 +37,32 @@
       "notes": "Modern European/multilingual encoder (210M params, RoPE + GQA, 8K native ctx)."
     }
   },
-  "phase2_planned": {
+  "phase2_models": {
+    "qwen3-0.6b-decision": {
+      "hf_id": "Qwen/Qwen3-0.6B",
+      "family": "decision-llm",
+      "max_length": 256,
+      "batch_size": 4,
+      "grad_accum": 4,
+      "lr": 2e-4,
+      "epochs": 4,
+      "lora_r": 16,
+      "lora_alpha": 32,
+      "attn_implementation": "eager",
+      "notes": "Phase 2 ONNX-exportable Decision LLM (596M params, pure GQA, 151K vocab). Single-pass QLoRA -> INT8/Q4 ONNX."
+    },
     "qwen3.5-0.8b-decision": {
       "hf_id": "unsloth/Qwen3.5-0.8B",
       "family": "decision-llm",
-      "notes": "Phase 2: Unsloth FastDecisionModel QLoRA (~500 MB Q4) for richer multi-field routing or Tier-2 local fallback."
+      "max_length": 256,
+      "batch_size": 4,
+      "grad_accum": 4,
+      "lr": 2e-4,
+      "epochs": 4,
+      "lora_r": 16,
+      "lora_alpha": 32,
+      "attn_implementation": "eager",
+      "notes": "Phase 2 Hybrid Gated DeltaNet Decision LLM (752M text params, vision tower dropped). PyTorch Q4/GPU Tier-2."
     }
   }
 }

@@ -205,6 +205,7 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--no-fp16", action="store_true", help="Force FP32 training (5x faster on GTX 16xx without Tensor Cores)")
     parser.add_argument("--group-by-length", action=argparse.BooleanOptionalAction, default=True, help="Group batches by text length to cut padding waste")
+    parser.add_argument("--label-smoothing", type=float, default=0.0, help="Cross-entropy label smoothing (e.g. 0.05 helps against noisy historical labels)")
     parser.add_argument("--target-precision", type=float, default=0.95)
     args = parser.parse_args()
 
@@ -326,8 +327,15 @@ def main() -> None:
                 target = batch["labels"].to(device, non_blocking=True)
 
                 with torch.amp.autocast("cuda", enabled=fp16_flag, dtype=torch.float16):
-                    outputs = model(input_ids=input_ids, attention_mask=attention_mask, labels=target)
-                    loss = outputs.loss / grad_accum
+                    if args.label_smoothing > 0.0:
+                        outputs = model(input_ids=input_ids, attention_mask=attention_mask)
+                        raw_loss = torch.nn.functional.cross_entropy(
+                            outputs.logits, target, label_smoothing=args.label_smoothing
+                        )
+                    else:
+                        outputs = model(input_ids=input_ids, attention_mask=attention_mask, labels=target)
+                        raw_loss = outputs.loss
+                    loss = raw_loss / grad_accum
 
                 if torch.isnan(loss) or torch.isinf(loss):
                     raise FloatingPointError("NaN/Inf loss encountered under FP16")
@@ -448,6 +456,7 @@ def main() -> None:
         "max_length": max_length,
         "labels": labels,
         "fp16_used": use_fp16,
+        "label_smoothing": args.label_smoothing,
         "train_seconds": round(train_seconds, 2),
         "peak_vram_mb": round(peak_vram_mb, 1),
         "history": history,
