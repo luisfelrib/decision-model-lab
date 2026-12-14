@@ -77,9 +77,16 @@ def main() -> None:
     clf.fit(X_tr, y_train)
     train_seconds = time.perf_counter() - t0
 
-    val_logits = clf.decision_function(X_va)
-    test_logits = clf.decision_function(X_te)
-    ood_logits = clf.decision_function(X_oo) if X_oo is not None else None
+    def _to_2d_logits(scores: np.ndarray) -> np.ndarray:
+        if scores.ndim == 1:
+            # Binary LogisticRegression returns log-odds z for class 1;
+            # softmax([-z/2, z/2]) == [1 - sigmoid(z), sigmoid(z)].
+            return np.column_stack([-0.5 * scores, 0.5 * scores])
+        return scores
+
+    val_logits = _to_2d_logits(clf.decision_function(X_va))
+    test_logits = _to_2d_logits(clf.decision_function(X_te))
+    ood_logits = _to_2d_logits(clf.decision_function(X_oo)) if X_oo is not None else None
 
     # Save pickle artifact to measure footprint
     model_file = args.out_dir / "model.pkl"
